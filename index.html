@@ -1218,10 +1218,36 @@
       return Boolean(boxOpen || streamRef || scanLoopId);
     }
 
-    function focusScanInput() {
+    function isTouchDevice() {
+      return Boolean(
+        ("ontouchstart" in window) ||
+        (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)
+      );
+    }
+
+    function blurActiveKeyboard(keepInputEl) {
+      try {
+        var active = document.activeElement;
+        if (active && active !== document.body && active !== keepInputEl) {
+          if (typeof active.blur === "function") active.blur();
+        }
+      } catch (_) {}
+      var scanEl = el("scanInput");
+      if (scanEl && scanEl !== keepInputEl && document.activeElement === scanEl) {
+        try { scanEl.blur(); } catch (_) {}
+      }
+    }
+
+    // En dispositivos táctiles no forzamos focus() automático en scanInput tras tocar botones/listas
+    // para evitar que el teclado del celular se abra o quede pegado al elegir/modificar ítems.
+    function focusScanInput(forceOnTouch) {
       if (isCameraActive()) return;
       var scanEl = el("scanInput");
       if (!scanEl) return;
+      if (isTouchDevice() && !forceOnTouch) {
+        return;
+      }
       var active = document.activeElement;
       if (
         active &&
@@ -1233,6 +1259,7 @@
       }
       setTimeout(function () {
         if (isCameraActive()) return;
+        if (isTouchDevice() && !forceOnTouch) return;
         var vModal = el("vendorModal");
         if (vModal && vModal.classList.contains("open")) return;
         var currentActive = document.activeElement;
@@ -1361,6 +1388,7 @@
     function warnOutOfStock(msg) {
       playBeep(false);
       showToast(msg, true);
+      blurActiveKeyboard();
       focusScanInput();
     }
 
@@ -1533,6 +1561,7 @@
       } else {
         renderInventoryCount();
       }
+      blurActiveKeyboard();
       focusScanInput();
     }
 
@@ -1576,6 +1605,7 @@
         if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
         playBeep(false);
         showToast("La proforma " + normalized + " ya fue canjeada/vendida.", true);
+        blurActiveKeyboard();
         focusScanInput();
         return true;
       }
@@ -1584,6 +1614,7 @@
         if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
         playBeep(false);
         showToast("La proforma " + normalized + " no tiene productos (0 und).", true);
+        blurActiveKeyboard();
         focusScanInput();
         return true;
       }
@@ -1648,6 +1679,7 @@
         if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
         playBeep(false);
         showToast("La proforma " + normalized + " no tiene unidades válidas (0 und).", true);
+        blurActiveKeyboard();
         focusScanInput();
         return true;
       }
@@ -1656,6 +1688,7 @@
       flashScannerHit("Proforma " + normalized);
       if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
       showToast("Proforma " + normalized + " cargada (" + addedCount + " und)");
+      blurActiveKeyboard();
       focusScanInput();
       setTimeout(function () { scanBusy = false; }, 600);
       return true;
@@ -1688,6 +1721,7 @@
         playBeep(false);
         renderInventoryCount();
         showToast("Código no registrado: " + codeStr, true);
+        blurActiveKeyboard();
         focusScanInput();
         return;
       }
@@ -1722,6 +1756,7 @@
 
       playBeep(true);
       renderInventoryCount();
+      blurActiveKeyboard();
       focusScanInput();
     }
 
@@ -1785,6 +1820,7 @@
       if (!invItems[idx]) return;
       invItems[idx].stock_fisico = Math.max(0, Number(((Number(invItems[idx].stock_fisico) || 0) + delta).toFixed(2)));
       renderInventoryCount();
+      blurActiveKeyboard();
       focusScanInput();
     };
 
@@ -1793,12 +1829,14 @@
       var n = parseFloat(rawVal);
       invItems[idx].stock_fisico = isFinite(n) && n >= 0 ? Number(n.toFixed(2)) : 0;
       renderInventoryCount();
+      blurActiveKeyboard();
       focusScanInput();
     };
 
     window.removeInvItem = function (idx) {
       invItems.splice(idx, 1);
       renderInventoryCount();
+      blurActiveKeyboard();
       focusScanInput();
     };
 
@@ -1806,6 +1844,7 @@
       if (isSavingInventory) return;
       if (!invItems.length) {
         showToast("Agrega al menos un producto al conteo", true);
+        blurActiveKeyboard();
         focusScanInput();
         return;
       }
@@ -1867,6 +1906,7 @@
       el("invCodeInput").value = "";
       updateDocNumberBadge();
       renderInventoryCount();
+      blurActiveKeyboard();
       focusScanInput();
 
       setTimeout(function () {
@@ -1895,6 +1935,7 @@
       if (panelId === "catalogCollapsible" && isOpen) {
         renderCatalog();
       }
+      blurActiveKeyboard();
     }
 
     function saveVendors(selectedName) {
@@ -2013,6 +2054,7 @@
     el("productList").addEventListener("click", function (e) {
       var btnEl = e.target.closest(".btn-select-prod");
       if (!btnEl || btnEl.disabled) return;
+      blurActiveKeyboard();
       var sku = btnEl.getAttribute("data-sku");
       var prod = findCatalogItemBySku(sku);
       if (!prod) return;
@@ -2101,6 +2143,7 @@
           if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
           playBeep(false);
           showToast("La proforma " + normalizedProf + " ya fue canjeada/vendida.", true);
+          blurActiveKeyboard();
           focusScanInput();
           return true;
         }
@@ -2124,6 +2167,7 @@
                   if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
                   playBeep(false);
                   showToast("La proforma " + normalizedProf + " ya fue canjeada/vendida.", true);
+                  blurActiveKeyboard();
                   focusScanInput();
                   return;
                 }
@@ -2136,6 +2180,7 @@
                   if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
                   playBeep(false);
                   showToast("La proforma " + normalizedProf + " no tiene unidades válidas (0 und).", true);
+                  blurActiveKeyboard();
                   focusScanInput();
                   return;
                 }
@@ -2148,6 +2193,7 @@
               } else if (!silentNotFound) {
                 playBeep(false);
                 showToast("Proforma no encontrada: " + normalizedProf, true);
+                blurActiveKeyboard();
                 focusScanInput();
               }
             })
@@ -2156,6 +2202,7 @@
               if (!silentNotFound) {
                 playBeep(false);
                 showToast("Proforma no encontrada en este equipo: " + normalizedProf, true);
+                blurActiveKeyboard();
                 focusScanInput();
               }
             });
@@ -2165,6 +2212,7 @@
         if (!silentNotFound) {
           playBeep(false);
           showToast("Proforma no encontrada en este equipo: " + normalizedProf, true);
+          blurActiveKeyboard();
           focusScanInput();
         }
         return false;
@@ -2224,6 +2272,7 @@
         if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
         playBeep(false);
         showToast("Codigo no encontrado: " + code, true);
+        blurActiveKeyboard();
         focusScanInput();
       }
       return false;
@@ -2292,6 +2341,7 @@
       isGeneratingSale = false;
       el("btnGenerateSale").disabled = false;
       el("btnGenerateSale").textContent = mode === "PROFORMA" ? "Generar Proforma" : "Generar Venta";
+      blurActiveKeyboard();
       focusScanInput();
     }
 
@@ -2345,6 +2395,7 @@
       if (!isFinite(n) || n <= 0) {
         ticket.splice(idx, 1);
         renderTicket();
+        blurActiveKeyboard();
         focusScanInput();
         return;
       }
@@ -2357,6 +2408,7 @@
       }
       item.cant = Number(n.toFixed(3));
       renderTicket();
+      blurActiveKeyboard();
       focusScanInput();
     };
 
@@ -2365,6 +2417,7 @@
       playBeep(true);
       renderTicket();
       showToast("Cantidad confirmada: " + ticket[idx].nombre);
+      blurActiveKeyboard();
       focusScanInput();
     };
 
@@ -2388,12 +2441,14 @@
       item.cant = Number((item.cant + delta).toFixed(3));
       if (item.cant <= 0) ticket.splice(idx, 1);
       renderTicket();
+      blurActiveKeyboard();
       focusScanInput();
     };
 
     window.removeItem = function (idx) {
       ticket.splice(idx, 1);
       renderTicket();
+      blurActiveKeyboard();
       focusScanInput();
     };
 
@@ -2545,6 +2600,7 @@
 
     function generateSale() {
       if (isGeneratingSale) return;
+      blurActiveKeyboard();
       var isProforma = mode === "PROFORMA";
       var totals = getTotals();
       var subtotal = totals.subtotal;
@@ -2775,7 +2831,8 @@
     }
 
     function startCameraScanner() {
-      stopCameraScanner();
+      stopCameraScanner(true);
+      blurActiveKeyboard();
       var scanInputEl = el("scanInput");
       if (scanInputEl) {
         try { scanInputEl.blur(); } catch (_) {}
@@ -2890,7 +2947,7 @@
       }
     }
 
-    function stopCameraScanner() {
+    function stopCameraScanner(skipFocus) {
       lastRawCandidate = "";
       rawCandidateHits = 0;
       camDetectBusy = false;
@@ -2905,7 +2962,8 @@
         zxingReader = null;
       }
       el("scannerBox").style.display = "none";
-      focusScanInput();
+      blurActiveKeyboard();
+      if (!skipFocus) focusScanInput();
     }
 
     function isInFullscreen() {
@@ -2963,6 +3021,7 @@
         updateLockButtonUI();
         showToast("Candado desbloqueado");
       }
+      blurActiveKeyboard();
       focusScanInput();
     }
 
@@ -2982,6 +3041,7 @@
     el("btnToggleTopPanel").onclick = function () {
       var open = el("topCollapsible").classList.toggle("open");
       el("btnToggleTopPanel").textContent = open ? "▲ Caja / Vendedor / Sync" : "▼ Caja / Vendedor / Sync";
+      blurActiveKeyboard();
     };
     el("btnToggleCatalog").onclick = function () { toggleSection("catalogCollapsible", "catalogArrow"); };
     el("btnToggleBills").onclick = function () { toggleSection("billsCollapsible", "billsArrow"); };
@@ -2993,6 +3053,7 @@
     };
     el("btnCloseVendorModal").onclick = function () {
       el("vendorModal").classList.remove("open");
+      blurActiveKeyboard();
       focusScanInput();
     };
     el("btnAddVendor").onclick = addVendor;
@@ -3056,6 +3117,7 @@
 
     el("btnAddScan").onclick = function () {
       handleCodeLookup(el("scanInput").value, { silentNotFound: false, clearInputOnMatch: true });
+      blurActiveKeyboard();
       focusScanInput();
     };
     el("scanInput").addEventListener("keydown", function (e) {
@@ -3067,6 +3129,7 @@
     });
 
     el("btnSimScan").onclick = function () {
+      blurActiveKeyboard();
       if (!catalog.length) return;
       var sample = catalog[Math.floor(Math.random() * Math.min(catalog.length, 15))];
       if (mode === "INVENTARIO") {
@@ -3078,13 +3141,17 @@
       focusScanInput();
     };
     el("btnCamera").onclick = startCameraScanner;
-    el("btnStopCam").onclick = stopCameraScanner;
+    el("btnStopCam").onclick = function () { stopCameraScanner(false); };
     el("filterInput").oninput = function () {
       clearTimeout(filterDebounceTimer);
       filterDebounceTimer = setTimeout(renderCatalog, 90);
     };
-    el("btnSync").onclick = function () { syncCatalog(false); };
+    el("btnSync").onclick = function () {
+      blurActiveKeyboard();
+      syncCatalog(false);
+    };
     el("btnClearTicket").onclick = function () {
+      blurActiveKeyboard();
       ticket = [];
       loadedProformaId = "";
       resetPaymentSelection();
@@ -3092,6 +3159,7 @@
       focusScanInput();
     };
     el("btnClearInv").onclick = function () {
+      blurActiveKeyboard();
       invItems = [];
       renderInventoryCount();
       focusScanInput();
@@ -3101,6 +3169,7 @@
     el("btnGenerateSale").onclick = generateSale;
 
     el("btnPrint").onclick = function () {
+      blurActiveKeyboard();
       var dataToPrint = lastReceiptInfo;
       if (!dataToPrint && ticket.length > 0) {
         var totals = getTotals();
@@ -3179,9 +3248,11 @@
     el("payMethod").onchange = function () {
       applyPaymentMethodUI();
       updateChangeCalc();
+      blurActiveKeyboard();
     };
 
     el("btnClearCash").onclick = function () {
+      blurActiveKeyboard();
       playBeep(true);
       resetPaymentSelection();
       focusScanInput();
@@ -3190,6 +3261,7 @@
     document.querySelectorAll(".bill-btn").forEach(function (btn) {
       if (btn.id === "btnClearCash") return;
       btn.onclick = function () {
+        blurActiveKeyboard();
         playBeep(true);
         var totals = getTotals();
         if (btn.id === "btnExact") {
@@ -3229,14 +3301,29 @@
       }
     });
 
-    updateLiveClock();
-    setInterval(updateLiveClock, 1000);
-    saveVendors();
-    rebuildCatalogIndex();
-    renderCatalog();
-    applyModeUI();
-    syncCatalog(true);
-    focusScanInput();
+    function initPosApp() {
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+      saveVendors();
+      rebuildCatalogIndex();
+      renderCatalog();
+      applyModeUI();
+      syncCatalog(true);
+      if (!autoSyncIntervalId) {
+        autoSyncIntervalId = setInterval(function () {
+          if (!document.hidden && !isGeneratingSale && !isSavingInventory) {
+            syncCatalog(true);
+          }
+        }, 120000);
+      }
+      focusScanInput();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initPosApp);
+    } else {
+      initPosApp();
+    }
   </script>
 </body>
 </html>
