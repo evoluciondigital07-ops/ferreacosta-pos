@@ -1207,6 +1207,7 @@
     var lastSaleSignature = "";
     var lastSaleTimestamp = 0;
     var loadedProformaId = "";
+    var usbScannerActive = false;
 
     function el(id) {
       return document.getElementById(id);
@@ -1239,13 +1240,22 @@
       }
     }
 
-    // En dispositivos táctiles no forzamos focus() automático en scanInput tras tocar botones/listas
-    // para evitar que el teclado del celular se abra o quede pegado al elegir/modificar ítems.
-    function focusScanInput(forceOnTouch) {
+    function setScanInputKeyboardMode(disableVirtualKeyboard) {
+      var scanEl = el("scanInput");
+      if (!scanEl) return;
+      if (isTouchDevice() && disableVirtualKeyboard) {
+        scanEl.setAttribute("inputmode", "none");
+      } else {
+        scanEl.setAttribute("inputmode", "text");
+      }
+    }
+
+    function focusScanInput(forceOnTouch, keepUsbSilent) {
       if (isCameraActive()) return;
       var scanEl = el("scanInput");
       if (!scanEl) return;
-      if (isTouchDevice() && !forceOnTouch) {
+      var allowOnTouch = Boolean(forceOnTouch || (keepUsbSilent && usbScannerActive));
+      if (isTouchDevice() && !allowOnTouch) {
         return;
       }
       var active = document.activeElement;
@@ -1257,9 +1267,12 @@
       ) {
         return;
       }
+      if (isTouchDevice() && keepUsbSilent && usbScannerActive) {
+        setScanInputKeyboardMode(true);
+      }
       setTimeout(function () {
         if (isCameraActive()) return;
-        if (isTouchDevice() && !forceOnTouch) return;
+        if (isTouchDevice() && !Boolean(forceOnTouch || (keepUsbSilent && usbScannerActive))) return;
         var vModal = el("vendorModal");
         if (vModal && vModal.classList.contains("open")) return;
         var currentActive = document.activeElement;
@@ -1270,6 +1283,9 @@
           currentActive.id !== "scanInput"
         ) {
           return;
+        }
+        if (isTouchDevice() && keepUsbSilent && usbScannerActive) {
+          setScanInputKeyboardMode(true);
         }
         try {
           scanEl.focus({ preventScroll: true });
@@ -2251,7 +2267,8 @@
         }
         flashScannerHit(match.nombre);
         if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
-        focusScanInput();
+        usbScannerActive = true;
+        focusScanInput(false, true);
         setTimeout(function () { scanBusy = false; }, 500);
         return true;
       }
@@ -2263,7 +2280,8 @@
         addProductToInventoryCount(code.toUpperCase(), 1);
         flashScannerHit("Sin_SKU: " + code.toUpperCase());
         if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
-        focusScanInput();
+        usbScannerActive = true;
+        focusScanInput(false, true);
         setTimeout(function () { scanBusy = false; }, 500);
         return true;
       }
@@ -2831,6 +2849,8 @@
     }
 
     function startCameraScanner() {
+      usbScannerActive = false;
+      setScanInputKeyboardMode(false);
       stopCameraScanner(true);
       blurActiveKeyboard();
       var scanInputEl = el("scanInput");
@@ -3081,7 +3101,27 @@
       el("invCodeInput").addEventListener("input", updateDocNumberBadge);
     }
 
+    el("scanInput").addEventListener("pointerdown", function () {
+      if (isTouchDevice() && !usbScannerActive) {
+        setScanInputKeyboardMode(false);
+      }
+    });
+
+    el("scanInput").addEventListener("dblclick", function () {
+      setScanInputKeyboardMode(false);
+    });
+
+    el("scanInput").addEventListener("focus", function () {
+      if (isTouchDevice() && usbScannerActive) {
+        setScanInputKeyboardMode(true);
+      }
+    });
+
     el("scanInput").addEventListener("input", function () {
+      usbScannerActive = true;
+      if (isTouchDevice()) {
+        setScanInputKeyboardMode(true);
+      }
       clearTimeout(autoScanTimer);
       var raw = el("scanInput").value.trim();
       if (!raw) return;
@@ -3121,6 +3161,7 @@
       focusScanInput();
     };
     el("scanInput").addEventListener("keydown", function (e) {
+      usbScannerActive = true;
       if (e.key === "Enter") {
         e.preventDefault();
         clearTimeout(autoScanTimer);
@@ -3316,7 +3357,7 @@
           }
         }, 120000);
       }
-      focusScanInput();
+      if (!isTouchDevice()) focusScanInput();
     }
 
     if (document.readyState === "loading") {
