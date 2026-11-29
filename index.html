@@ -1010,7 +1010,7 @@
  <section class="right-col">  
  <div id="ticketCard" class="card">  
  <div class="card-title">  
- <span id="ticketTitle">&#129534; TICKET ACTUAL (VENTA)</span>  
+ <span id="ticketTitle">🧾 TICKET ACTUAL (VENTA)</span>  
  <button type="button" id="btnClearTicket" class="btn-danger btn-sm">&#128465; Limpiar</button>  
  </div>  
  <div id="ticketItems" class="ticket-items"></div>  
@@ -1028,7 +1028,7 @@
  </div>  
   
  <div style="margin-bottom:8px;">  
- <label class="prod-meta">Método de Pago</label>  
+ <label class="prod-meta">💵 Método de Pago</label>  
  <select id="payMethod" style="width:100%; margin-top:4px;">  
  <option value="Efectivo">Efectivo</option>  
  <option value="Transferencia">Transferencia</option>  
@@ -1063,17 +1063,17 @@
  </div>  
   
  <div style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;">  
- <button type="button" class="bill-btn" id="btnExact" data-lbl="Exacto" style="flex:1 1 120px;">Monto Exacto</button>  
+ <button type="button" class="bill-btn" id="btnExact" data-lbl="Exacto" style="flex:1 1 120px;">✔ Monto Exacto</button>  
  <button type="button" class="bill-btn" data-amt="2" data-lbl="Billete $2" style="flex:0 0 54px;">+$2</button>  
  </div>  
   
  <div class="denom-toolbar">  
  <span id="denomSummary" class="denom-summary">Toca monedas o billetes para sumar</span>  
- <button type="button" id="btnClearCash" class="btn-danger btn-sm">Borrar Monto</button>  
+ <button type="button" id="btnClearCash" class="btn-danger btn-sm">⌫ Borrar Monto</button>  
  </div>  
  </div>  
   
- <label class="prod-meta">Efectivo / Monto Recibido</label>  
+ <label class="prod-meta">💵 Efectivo / Monto Recibido</label>  
  <div class="cash-input-wrap">  
  <span class="cash-dollar-prefix mono-num">$</span>  
  <input id="cashReceived" class="mono-num" type="number" step="0.01" min="0" placeholder="0.00" />  
@@ -1081,7 +1081,7 @@
   
  <div id="changeBox" class="change-box">  
  <div>  
- <div style="font-weight:700;" id="changeLabel">CAMBIO / VUELTO A ENTREGAR</div>  
+ <div style="font-weight:700;" id="changeLabel">⇄ CAMBIO / VUELTO A ENTREGAR</div>  
  <div class="prod-meta" id="changeHint">Selecciona una moneda, billete o ingresa el monto</div>  
  </div>  
  <div id="changeVal" class="change-val mono-num">$0.00</div>  
@@ -2366,7 +2366,7 @@
  }  
   
  function renderTicket() {  
- el("ticketTitle").textContent = mode === "VENTA" ? "&#129534; TICKET ACTUAL (VENTA)" : "&#129534; TICKET ACTUAL (PROFORMA)";  
+ el("ticketTitle").textContent = mode === "VENTA" ? "🧾 TICKET ACTUAL (VENTA)" : "🧾 TICKET ACTUAL (PROFORMA)";  
  var wrap = el("ticketItems");  
  wrap.innerHTML = "";  
  if (!ticket.length) {  
