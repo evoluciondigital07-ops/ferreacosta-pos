@@ -930,7 +930,7 @@
  <input type="checkbox" id="soundToggle" checked style="margin-right:2px;" /> Sonido  
  </label>  
  <button type="button" id="btnFullscreen" class="btn-sm">⛶ Pantalla</button>  
- <button type="button" id="btnLockScreen" class="btn-sm" title="Bloquear salida de pantalla completa">🔒 Bloquear</button>  
+ <button type="button" id="btnLockScreen" class="btn-sm" title="Bloquear salida de pantalla completa">🔓 Bloquear</button>  
  </div>  
  </div>  
  </div>  
@@ -3031,11 +3031,11 @@
  var btn = el("btnLockScreen");  
  if (!btn) return;  
  if (isScreenLocked) {  
- btn.textContent = "ðŸ”’ Bloqueada";  
+ btn.textContent = 🔒 Bloqueada";  
  btn.classList.add("btn-locked");  
  btn.title = "Pantalla bloqueada para no cerrarse (puedes seguir operando)";  
  } else {  
- btn.textContent = "ðŸ”“ Bloquear";  
+ btn.textContent = "🔓 Bloquear";  
  btn.classList.remove("btn-locked");  
  btn.title = "Bloquear salida de pantalla completa";  
  }  
