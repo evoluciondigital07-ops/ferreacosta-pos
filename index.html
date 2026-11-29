@@ -3365,7 +3365,101 @@
  document.addEventListener("DOMContentLoaded", initPosApp);  
  } else {  
  initPosApp();  
- }  
+ }
+  (function () {
+  const STORAGE_KEY_VENDEDOR = 'ferreacosta_pos_vendedor_actual';
+  let aplicandoGuardado = false;
+
+  function obtenerSelectVendedor() {
+    return document.getElementById('vendedorSelect');
+  }
+
+  function guardarVendedorActual(selectEl) {
+    if (!selectEl || aplicandoGuardado) return;
+    const valor = String(selectEl.value || '').trim();
+    if (valor) {
+      try {
+        localStorage.setItem(STORAGE_KEY_VENDEDOR, valor);
+      } catch (e) {
+        // Ignorar si el navegador bloquea almacenamiento local
+      }
+    }
+  }
+
+  function restaurarVendedorGuardado() {
+    const selectEl = obtenerSelectVendedor();
+    if (!selectEl || !selectEl.options || selectEl.options.length === 0) return;
+
+    let guardado = '';
+    try {
+      guardado = String(localStorage.getItem(STORAGE_KEY_VENDEDOR) || '').trim();
+    } catch (e) {
+      return;
+    }
+    if (!guardado) return;
+
+    // 1. Buscar coincidencia exacta por value
+    let opcionEncontrada = Array.from(selectEl.options).find(
+      opt => String(opt.value || '').trim() === guardado
+    );
+
+    // 2. Si no hubo match por value, buscar por texto visible
+    if (!opcionEncontrada) {
+      opcionEncontrada = Array.from(selectEl.options).find(
+        opt => String(opt.text || '').trim() === guardado
+      );
+    }
+
+    if (!opcionEncontrada) return;
+
+    const nuevoValor = opcionEncontrada.value;
+    if (String(selectEl.value || '').trim() !== String(nuevoValor || '').trim()) {
+      aplicandoGuardado = true;
+      try {
+        selectEl.value = nuevoValor;
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      } finally {
+        setTimeout(function () {
+          aplicandoGuardado = false;
+        }, 50);
+      }
+    }
+  }
+
+  function inicializarPersistenciaVendedor() {
+    const selectEl = obtenerSelectVendedor();
+    if (!selectEl) return;
+
+    if (!selectEl.dataset.vendedorPersistBound) {
+      selectEl.dataset.vendedorPersistBound = '1';
+
+      selectEl.addEventListener('change', function () {
+        guardarVendedorActual(selectEl);
+      });
+
+      const observer = new MutationObserver(function () {
+        restaurarVendedorGuardado();
+      });
+      observer.observe(selectEl, { childList: true, subtree: false });
+    }
+
+    restaurarVendedorGuardado();
+  }
+
+  window.restaurarVendedorGuardado = restaurarVendedorGuardado;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      inicializarPersistenciaVendedor();
+      setTimeout(restaurarVendedorGuardado, 300);
+      setTimeout(restaurarVendedorGuardado, 1200);
+    });
+  } else {
+    inicializarPersistenciaVendedor();
+    setTimeout(restaurarVendedorGuardado, 300);
+    setTimeout(restaurarVendedorGuardado, 1200);
+  }
+})();
  </script>  
 </body>  
 </html>
