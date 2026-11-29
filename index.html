@@ -970,7 +970,6 @@
 
         <div class="scan-actions">
           <button type="button" id="btnCamera" class="btn-info">📷 Cámara Barras / QR</button>
-          <button type="button" id="btnSimScan" class="btn-warn">⚡ Simular Escaneo</button>
         </div>
 
         <div id="scannerBox">
@@ -1250,6 +1249,8 @@
       }
     }
 
+    // Mantiene el foco en scanInput tras un escaneo (incluso en celular con inputmode="none" para no abrir teclado),
+    // pero NO fuerza foco al tocar botones/listas externos en dispositivos táctiles.
     function focusScanInput(forceOnTouch, keepUsbSilent) {
       if (isCameraActive()) return;
       var scanEl = el("scanInput");
@@ -3169,18 +3170,6 @@
       }
     });
 
-    el("btnSimScan").onclick = function () {
-      blurActiveKeyboard();
-      if (!catalog.length) return;
-      var sample = catalog[Math.floor(Math.random() * Math.min(catalog.length, 15))];
-      if (mode === "INVENTARIO") {
-        addProductToInventoryCount(sample, 1);
-      } else {
-        addProductToTicket(sample, 1, true);
-      }
-      showToast("Simulado: " + sample.nombre);
-      focusScanInput();
-    };
     el("btnCamera").onclick = startCameraScanner;
     el("btnStopCam").onclick = function () { stopCameraScanner(false); };
     el("filterInput").oninput = function () {
