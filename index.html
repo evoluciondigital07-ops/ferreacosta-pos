@@ -910,6 +910,34 @@
  .rcpt-qr-code { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.06em; }  
  .rcpt-foot { text-align: center; font-size: 0.76rem; margin-top: 10px; }  
  }  
+ @media (max-width: 768px) {
+  body {
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+  }
+  .container, main, .left-col {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    gap: 6px !important;
+  }
+  header, .card {
+    padding: 6px 8px !important;
+    margin-bottom: 6px !important;
+  }
+  h1, h2, .title, .header-title {
+    margin: 0 0 3px 0 !important;
+    font-size: 1rem !important;
+  }
+  .mode-row, .scan-row {
+    gap: 4px !important;
+    margin-bottom: 5px !important;
+  }
+  button, .btn, .mode-btn, select, input[type="text"], input[type="number"] {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    min-height: 32px !important;
+  }
+}
  </style>  
 </head>  
 <body>  
