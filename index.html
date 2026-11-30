@@ -1358,11 +1358,36 @@
  });  
  }  
   
+ function indexCodeKeysForProduct(rawVal, prodObj) {
+ if (rawVal === undefined || rawVal === null) return;
+ var parts = String(rawVal).split(/[,;|/]+/);
+ for (var k = 0; k < parts.length; k++) {
+ var cleanKey = String(parts[k] || "").trim().toLowerCase();
+ if (cleanKey && !catalogBySku[cleanKey]) {
+ catalogBySku[cleanKey] = prodObj;
+ }
+ var digitsOnly = cleanKey.replace(/\D+/g, "");
+ if (digitsOnly.length >= 6 && !catalogBySku[digitsOnly]) {
+ catalogBySku[digitsOnly] = prodObj;
+ }
+ }
+ }
+
  function rebuildCatalogIndex() {  
  catalogBySku = {};  
  for (var i = 0; i < catalog.length; i++) {  
- var key = String(catalog[i].sku || "").trim().toLowerCase();  
- if (key) catalogBySku[key] = catalog[i];  
+ var prod = catalog[i];
+ if (!prod) continue;
+ var key = String(prod.sku || "").trim().toLowerCase();  
+ if (key) catalogBySku[key] = prod;  
+ indexCodeKeysForProduct(prod.codigos_alternos, prod);
+ indexCodeKeysForProduct(prod.Codigos_Alternos, prod);
+ indexCodeKeysForProduct(prod.codigo_alterno, prod);
+ indexCodeKeysForProduct(prod.Codigo_Alterno, prod);
+ indexCodeKeysForProduct(prod.codigo_barras, prod);
+ indexCodeKeysForProduct(prod.barras, prod);
+ indexCodeKeysForProduct(prod.barcode, prod);
+ indexCodeKeysForProduct(prod.ean, prod);
  }  
  }  
   
@@ -2063,9 +2088,11 @@
  for (var i = 0; i < catalog.length && shown < 100; i++) {  
  var p = catalog[i];  
  if (q) {  
+ var altRaw = p.codigos_alternos || p.Codigos_Alternos || p.codigo_alterno || p.codigo_barras || p.barras || "";
  var nMatch = String(p.nombre || "").toLowerCase().indexOf(q) !== -1;  
  var sMatch = String(p.sku || "").toLowerCase().indexOf(q) !== -1;  
- if (!nMatch && !sMatch) continue;  
+ var aMatch = String(altRaw || "").toLowerCase().indexOf(q) !== -1;  
+ if (!nMatch && !sMatch && !aMatch) continue;  
  }  
   
  var unitFinal = getUnitPrice(p);  
@@ -2712,15 +2739,16 @@
  var cambio = isProforma ? 0 : Math.max(0, Number((efectivoRecibido - total).toFixed(2)));  
   
  var signature = JSON.stringify({  
+ caja: el("cajaSelect") ? el("cajaSelect").value : "",
  vendedor: el("vendedorSelect").value,  
  modo: mode,  
  total: total.toFixed(2),  
- items: validTicketItems.map(function (i) { return i.sku + ":" + i.cant; })  
+ items: validTicketItems.map(function (i) { return i.sku + ":" + i.cant + "@" + (Number(i.precio) || 0).toFixed(2); })  
  });  
  var saleDate = new Date();  
  var nowMs = saleDate.getTime();  
- if (signature === lastSaleSignature && nowMs - lastSaleTimestamp < 3000) {  
- showToast("Operación ya generada hace un momento; evita repetirla", true);  
+ if (signature === lastSaleSignature && nowMs - lastSaleTimestamp < 120000) {  
+ showToast("Esta misma operación ya se generó recientemente; evita repetirla", true);  
  focusScanInput();  
  return;  
  }  
@@ -2876,15 +2904,8 @@
  }  
  })  
  .catch(function () {  
- fetch(APPS_SCRIPT_URL, {  
- method: "POST",  
- mode: "no-cors",  
- headers: { "Content-Type": "text/plain;charset=utf-8" },  
- body: JSON.stringify(payload)  
- }).catch(function () {  
  enqueuePendingPayload(payload);  
- showToast("Guardado en cola local; se enviará al reconectar", true);  
- });  
+ showToast("Venta " + idDoc + " en cola local; se sincronizará automáticamente", true);  
  });  
  }  
  }  
