@@ -1904,8 +1904,7 @@
  var ubicacion = el("invUbicacion").value || "Mostrador";  
  var responsable = el("vendedorSelect").value || "Vendedor 1";  
   
- var payload = {
- action: "registrar_venta",  
+ var payload = {  
  action: "save_inventory_count",  
  id_conteo: idConteo,  
  fecha_hora: nowDate.toISOString(),  
@@ -2791,7 +2790,8 @@
  persistProformas();  
  }  
   
- var payload = {  
+ var payload = { 
+  action: "registrar_venta",
  id_venta: idDoc,  
  fecha_hora: saleDate.toISOString(),  
  caja: cajaActual,  
