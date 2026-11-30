@@ -2073,8 +2073,8 @@
  var isEmpty = stk !== null && stk <= 0;  
  var blockOk = isEmpty && mode !== "INVENTARIO";  
  var unitDisp = formatUnitLabel(p.unidad);  
- var stockText = stk !== null  
- ? (isEmpty ? "SIN STOCK (0 " + unitDisp + ")" : "Stock: " + stk + " " + unitDisp)  
+ var stockText = stk !== null 
+  ? (isEmpty ? "SIN STOCK (0.00 " + unitDisp + ")" : "Stock: " + Number(stk).toFixed(2) + " " + unitDisp) 
  : unitDisp;  
   
  var div = document.createElement("div");  
