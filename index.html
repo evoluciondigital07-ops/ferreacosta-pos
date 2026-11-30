@@ -1930,8 +1930,8 @@
  var responsable = el("vendedorSelect").value || "Vendedor 1";  
   
  var payload = {
- action: "registrar_venta",  
  action: "save_inventory_count",  
+ tx_id: idConteo + "_" + nowDate.getTime(),
  id_conteo: idConteo,  
  fecha_hora: nowDate.toISOString(),  
  responsable: responsable,  
@@ -2820,6 +2820,7 @@
  }  
   
  var payload = {  
+ tx_id: idDoc + "_" + nowMs,
  id_venta: idDoc,  
  fecha_hora: saleDate.toISOString(),  
  caja: cajaActual,  
