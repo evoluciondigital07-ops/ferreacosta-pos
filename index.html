@@ -1188,7 +1188,7 @@
  <div id="toast" class="toast"></div>  
   
  <script>  
- var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzINNXUl5WTqi_ed4JqdoOK53qnPjfSLhplY-xuDh7Z98vU2077JMgzYJzqU0ksbSBt/exec";  
+ var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwGjCug4GeOO5y8z0ZWlZDGUUW2MeZ_EkLTGPHKDmzF7pEasHINWB52-akGoPJEAYVL/exec";  
  var IVA_RATE = 0.15;  
  var APLICAR_IVA_A_PRECIOS = false;  
  var SCAN_COOLDOWN_MS = 3200;  
@@ -1904,7 +1904,8 @@
  var ubicacion = el("invUbicacion").value || "Mostrador";  
  var responsable = el("vendedorSelect").value || "Vendedor 1";  
   
- var payload = {  
+ var payload = {
+ action: "registrar_venta",  
  action: "save_inventory_count",  
  id_conteo: idConteo,  
  fecha_hora: nowDate.toISOString(),  
@@ -2790,8 +2791,7 @@
  persistProformas();  
  }  
   
- var payload = { 
-  action: "registrar_venta",
+ var payload = {  
  id_venta: idDoc,  
  fecha_hora: saleDate.toISOString(),  
  caja: cajaActual,  
