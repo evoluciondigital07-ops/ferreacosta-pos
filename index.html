@@ -27,7 +27,7 @@
  * { box-sizing: border-box; }  
   
  html, body {  
- width: 100%;  
+  width: 100%;  
  max-width: 100vw;  
  overflow-x: hidden;  
  margin: 0;  
@@ -40,7 +40,24 @@
  padding-left: env(safe-area-inset-left);  
  padding-right: env(safe-area-inset-right);  
  }  
-  
+ @keyframes faDestelloBoton {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.95), 0 0 10px rgba(255, 215, 0, 0.85);
+    filter: brightness(1.25);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 215, 0, 0), 0 0 22px rgba(255, 215, 0, 0.95);
+    filter: brightness(1.4);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0), 0 0 0 rgba(255, 215, 0, 0);
+    filter: brightness(1);
+  }
+}
+
+.fa-destello-venta {
+  animation: faDestelloBoton 0.55s ease-out;
+} 
  .mono-num {  
  font-variant-numeric: tabular-nums;  
  }  
@@ -3685,6 +3702,17 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
         }) || found
       );
     };
+  }
+ var btnGenerarVenta = document.getElementById("btnGenerateSale");
+  if (btnGenerarVenta) {
+    btnGenerarVenta.addEventListener("click", function () {
+      btnGenerarVenta.classList.remove("fa-destello-venta");
+      void btnGenerarVenta.offsetWidth;
+      btnGenerarVenta.classList.add("fa-destello-venta");
+      setTimeout(function () {
+        btnGenerarVenta.classList.remove("fa-destello-venta");
+      }, 600);
+    });
   }
 })();
  </script>  
