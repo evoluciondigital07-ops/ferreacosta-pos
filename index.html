@@ -1395,8 +1395,9 @@
  for (var i = 0; i < catalog.length; i++) {  
  var prod = catalog[i];
  if (!prod) continue;
- var key = String(prod.sku || "").trim().toLowerCase();  
- if (key) catalogBySku[key] = prod;  
+ if (prod.sku) {
+  indexCodeKeysForProduct(prod.sku, prod);
+}  
  indexCodeKeysForProduct(prod.codigosAlternos, prod);
  indexCodeKeysForProduct(prod.codigos_alternos, prod);
  indexCodeKeysForProduct(prod.Codigos_Alternos, prod);
