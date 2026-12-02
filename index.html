@@ -1389,6 +1389,7 @@
  if (!prod) continue;
  var key = String(prod.sku || "").trim().toLowerCase();  
  if (key) catalogBySku[key] = prod;  
+ indexCodeKeysForProduct(prod.codigosAlternos, prod);
  indexCodeKeysForProduct(prod.codigos_alternos, prod);
  indexCodeKeysForProduct(prod.Codigos_Alternos, prod);
  indexCodeKeysForProduct(prod.codigo_alterno, prod);
@@ -2097,7 +2098,7 @@
  for (var i = 0; i < catalog.length && shown < 100; i++) {  
  var p = catalog[i];  
  if (q) {  
- var altRaw = p.codigos_alternos || p.Codigos_Alternos || p.codigo_alterno || p.codigo_barras || p.barras || "";
+ var altRaw = p.codigosAlternos || p.codigos_alternos || p.Codigos_Alternos || p.codigo_alterno || p.codigo_barras || p.barras || "";
  var nMatch = String(p.nombre || "").toLowerCase().indexOf(q) !== -1;  
  var sMatch = String(p.sku || "").toLowerCase().indexOf(q) !== -1;  
  var aMatch = String(altRaw || "").toLowerCase().indexOf(q) !== -1;  
