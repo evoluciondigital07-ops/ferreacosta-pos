@@ -1368,20 +1368,28 @@
  }  
   
  function indexCodeKeysForProduct(rawVal, prodObj) {
- if (rawVal === undefined || rawVal === null) return;
- var parts = String(rawVal).split(/[,;|/]+/);
- for (var k = 0; k < parts.length; k++) {
- var cleanKey = String(parts[k] || "").trim().toLowerCase();
- if (cleanKey && !catalogBySku[cleanKey]) {
- catalogBySku[cleanKey] = prodObj;
- }
- var digitsOnly = cleanKey.replace(/\D+/g, "");
- if (digitsOnly.length >= 6 && !catalogBySku[digitsOnly]) {
- catalogBySku[digitsOnly] = prodObj;
- }
- }
- }
-
+  if (rawVal === undefined || rawVal === null) return;
+  var parts = String(rawVal).split(/[,;|/]+/);
+  for (var k = 0; k < parts.length; k++) {
+    var cleanKey = String(parts[k] || "").trim().toLowerCase();
+    if (cleanKey && !catalogBySku[cleanKey]) {
+      catalogBySku[cleanKey] = prodObj;
+    }
+    var digitsOnly = cleanKey.replace(/\D+/g, "");
+    if (digitsOnly.length >= 6) {
+      if (!catalogBySku[digitsOnly]) {
+        catalogBySku[digitsOnly] = prodObj;
+      }
+      // Si es GTIN-14 que empieza con "1", indexa también la variante de 13 dígitos sin el "1"
+      if (digitsOnly.length === 14 && digitsOnly.charAt(0) === "1") {
+        var withoutLeadingOne = digitsOnly.slice(1);
+        if (!catalogBySku[withoutLeadingOne]) {
+          catalogBySku[withoutLeadingOne] = prodObj;
+        }
+      }
+    }
+  }
+}
  function rebuildCatalogIndex() {  
  catalogBySku = {};  
  for (var i = 0; i < catalog.length; i++) {  
