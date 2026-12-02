@@ -947,6 +947,52 @@
     min-height: 32px !important;
   }
 }
+ .prod-item {
+  cursor: pointer;
+}
+
+@keyframes faDestelloBorde {
+  0% {
+    border-color: #6ee7b7;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8), 0 0 14px rgba(52, 211, 153, 0.85);
+  }
+  50% {
+    border-color: #a7f3d0;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28), 0 0 22px rgba(110, 231, 183, 0.95);
+  }
+  100% {
+    border-color: #10b981;
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2), 0 0 10px rgba(16, 185, 129, 0.35);
+  }
+}
+
+.prod-item.fa-destello-borde {
+  position: relative;
+  overflow: hidden;
+  border-color: #10b981;
+  animation: faDestelloBorde 0.45s ease-out;
+}
+
+.prod-item.fa-destello-borde::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: faBarridoLuz 0.45s ease-out;
+  pointer-events: none;
+}
+
+@keyframes faBarridoLuz {
+  to {
+    transform: translateX(120%);
+  }
+}
  </style>  
 </head>  
 <body>  
@@ -3529,6 +3575,89 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     inicializarPersistenciaVendedor();
     setTimeout(restaurarVendedorGuardado, 300);
     setTimeout(restaurarVendedorGuardado, 1200);
+  }
+})();
+  (function () {
+  function dispararDestelloPorSku(skuCode) {
+    var listEl = el("productList");
+    if (!listEl || !skuCode) return;
+    var targetSku = String(skuCode).trim().toLowerCase();
+    var cards = listEl.querySelectorAll(".prod-item");
+    var matchedCard = null;
+
+    cards.forEach(function (card) {
+      card.classList.remove("fa-destello-borde");
+      var cardSku = String(card.getAttribute("data-sku") || "").trim().toLowerCase();
+      if (!matchedCard && cardSku === targetSku) {
+        matchedCard = card;
+      }
+    });
+
+    if (matchedCard) {
+      void matchedCard.offsetWidth;
+      matchedCard.classList.add("fa-destello-borde");
+    }
+  }
+
+  if (typeof addProductToTicket === "function") {
+    var _origAddToTicket = addProductToTicket;
+    addProductToTicket = function (prod, qty, withSound) {
+      var prevLen = ticket.length;
+      var prevItem = prod
+        ? ticket.find(function (t) {
+            return String(t.sku || "").toLowerCase() === String(prod.sku || "").toLowerCase();
+          })
+        : null;
+      var prevCant = prevItem ? Number(prevItem.cant) || 0 : 0;
+
+      var res = _origAddToTicket.apply(this, arguments);
+
+      var nowItem = prod
+        ? ticket.find(function (t) {
+            return String(t.sku || "").toLowerCase() === String(prod.sku || "").toLowerCase();
+          })
+        : null;
+      var nowCant = nowItem ? Number(nowItem.cant) || 0 : 0;
+
+      if (prod && (ticket.length > prevLen || nowCant > prevCant)) {
+        dispararDestelloPorSku(prod.sku);
+      }
+      return res;
+    };
+  }
+
+  if (typeof addProductToInventoryCount === "function") {
+    var _origAddToInv = addProductToInventoryCount;
+    addProductToInventoryCount = function (prodOrUnknownCode, qty) {
+      var res = _origAddToInv.apply(this, arguments);
+      if (prodOrUnknownCode && typeof prodOrUnknownCode === "object" && prodOrUnknownCode.sku) {
+        dispararDestelloPorSku(prodOrUnknownCode.sku);
+      }
+      return res;
+    };
+  }
+
+  var prodListEl = el("productList");
+  if (prodListEl) {
+    prodListEl.addEventListener("click", function (e) {
+      if (e.target.closest(".btn-select-prod")) return;
+      var card = e.target.closest(".prod-item");
+      if (!card || card.classList.contains("out-stock")) return;
+      var btnOk = card.querySelector(".btn-select-prod");
+      if (btnOk && btnOk.disabled && mode !== "INVENTARIO") return;
+      var sku = card.getAttribute("data-sku");
+      if (!sku) return;
+      var prod = findCatalogItemBySku(sku);
+      if (!prod) return;
+
+      blurActiveKeyboard();
+      if (mode === "INVENTARIO") {
+        addProductToInventoryCount(prod, 1);
+      } else {
+        addProductToTicket(prod, 1, true);
+      }
+      focusScanInput();
+    });
   }
 })();
  </script>  
