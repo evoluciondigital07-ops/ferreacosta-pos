@@ -3663,6 +3663,29 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     });
     obs.observe(listContainer, { childList: true, subtree: true });
   }
+ if (typeof findCatalogItemBySku === "function") {
+    var _origFindBySku = findCatalogItemBySku;
+    findCatalogItemBySku = function (skuCode) {
+      var found = _origFindBySku.apply(this, arguments);
+      if (found) return found;
+
+      var target = String(skuCode || "").trim().toLowerCase();
+      if (!target) return found;
+
+      var fuente =
+        typeof catalog !== "undefined" && Array.isArray(catalog)
+          ? catalog
+          : JSON.parse(localStorage.getItem("fa_catalog") || "[]");
+
+      if (!Array.isArray(fuente)) return found;
+
+      return (
+        fuente.find(function (item) {
+          return item && String(item.sku || "").trim().toLowerCase() === target;
+        }) || found
+      );
+    };
+  }
 })();
  </script>  
 </body>  
