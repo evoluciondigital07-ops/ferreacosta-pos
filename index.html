@@ -1408,24 +1408,34 @@
  persistPendingQueue();  
  }  
   
- function flushPendingQueue() {  
- if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) return;  
- if (!Array.isArray(pendingQueue) || !pendingQueue.length) return;  
- var batch = pendingQueue.slice();  
- pendingQueue = [];  
- persistPendingQueue();  
-  
- batch.forEach(function (item) {  
- fetch(APPS_SCRIPT_URL, {  
- method: "POST",  
- mode: "no-cors",  
- headers: { "Content-Type": "text/plain;charset=utf-8" },  
- body: JSON.stringify(item)  
- }).catch(function () {  
- enqueuePendingPayload(item);  
- });  
- });  
- }  
+ function flushPendingQueue() {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) return;
+  if (!Array.isArray(pendingQueue) || !pendingQueue.length) return;
+
+  var snapshot = pendingQueue.slice();
+  pendingQueue = [];
+  persistPendingQueue();
+
+  snapshot.forEach(function (item) {
+    if (!item || !item.tx_id) return;
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(item)
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok === false) {
+          pendingQueue.push(item);
+          persistPendingQueue();
+        }
+      })
+      .catch(function () {
+        pendingQueue.push(item);
+        persistPendingQueue();
+      });
+  });
+}  
   
  function indexCodeKeysForProduct(rawVal, prodObj) {
   if (rawVal === undefined || rawVal === null) return;
@@ -1486,23 +1496,23 @@
  badge.textContent = (isProf ? "Proforma: " : "Comprobante: ") + codeStr;  
  }  
   
- function syncSeqFromServerOrAssigned(idStr, isProfFlag, showReassigned) {  
- var clean = String(idStr || "").trim().toUpperCase();  
- var match = clean.match(/^([VP])-(\d+)$/);  
- if (!match) return;  
- var prefix = match[1];  
- var num = parseInt(match[2], 10);  
- if (!isFinite(num) || num <= 0) return;  
- var key = (isProfFlag !== undefined ? isProfFlag : prefix === "P") ? "fa_seq_proforma" : "fa_seq_venta";  
- var current = parseInt(localStorage.getItem(key) || "0", 10) || 0;  
- if (num > current) {  
- localStorage.setItem(key, String(num));  
- updateDocNumberBadge();  
- }  
- if (showReassigned) {  
- showToast("Número ajustado a " + clean + " para evitar duplicados");  
- }  
- }  
+ function syncSeqFromServerOrAssigned(idStr, isProfFlag, showReassigned) {
+  var clean = String(idStr || "").trim().toUpperCase();
+  var match = clean.match(/^([VP])-(\d+)$/);
+  if (!match) return;
+  var prefix = match[1];
+  var num = parseInt(match[2], 10);
+  if (!isFinite(num) || num <= 0) return;
+  var key = (isProfFlag !== undefined ? isProfFlag : prefix === "P") ? "fa_seq_proforma" : "fa_seq_venta";
+  var current = parseInt(localStorage.getItem(key) || "0", 10) || 0;
+  if (num > current) {
+    localStorage.setItem(key, String(num));
+  }
+  updateDocNumberBadge();
+  if (showReassigned) {
+    showToast("Número ajustado a " + clean + " para evitar duplicados");
+  }
+}  
   
  function showToast(msg, isErr) {  
  var t = el("toast");  
@@ -2952,7 +2962,7 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
  .then(function (resJson) {  
  if (resJson && resJson.assigned_id) {  
  var assigned = String(resJson.assigned_id).trim().toUpperCase();  
- syncSeqFromServerOrAssigned(assigned, isProforma, !!resJson.reassigned);  
+ syncSeqFromServerOrAssigned(assigned, isProforma, Boolean(resJson.reassigned && !resJson.deduplicated));  
  if (lastReceiptInfo && lastReceiptInfo.idVenta === idDoc) {  
  lastReceiptInfo.idVenta = assigned;  
  }  
