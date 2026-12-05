@@ -4442,6 +4442,37 @@ window.printLabelsA4 = function () {
     }
   });
 })();
+  (function hideOnlySaleTicketOkButton() {
+  function isInsideSaleTicket(el) {
+    if (!el || !el.closest) return false;
+    var box = el.closest("#cartItems, .cart-items, .ticket-items, #ticketItems, .ticket-box, .sale-ticket, .cart-panel, .ticket-panel, [id*='ticket' i], [class*='ticket' i], [id*='cart' i], [class*='cart' i]");
+    if (box) return true;
+    var parent = el.parentElement;
+    for (var depth = 0; parent && depth < 6; depth++) {
+      var pTxt = (parent.textContent || "").toUpperCase();
+      if (pTxt.indexOf("TICKET ACTUAL") !== -1) return true;
+      parent = parent.parentElement;
+    }
+    return false;
+  }
+
+  function run() {
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var txt = (btns[i].textContent || "").trim().toLowerCase();
+      if (txt === "ok" && isInsideSaleTicket(btns[i])) {
+        btns[i].style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", run);
+  } else {
+    run();
+  }
+  setInterval(run, 400);
+})();
  </script>  
  <script>
   if ("serviceWorker" in navigator) {
