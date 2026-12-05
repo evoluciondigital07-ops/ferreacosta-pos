@@ -1360,6 +1360,13 @@ button[id*="exact" i]:active,
 button[id*="Exact" i]:active {
   transform: scale(0.98);
 }
+  /* Ocultar botón OK junto a la cantidad en el ticket */
+.cart-item button[onclick*="ok" i],
+.cart-item button[onclick*="qty" i][title*="ok" i],
+.cart-item .btn-ok,
+.cart-qty-ok {
+  display: none !important;
+}
  </style>  
 </head>  
 <body>  
@@ -4411,6 +4418,29 @@ window.printLabelsA4 = function () {
     styleExactButtons();
   }
   setTimeout(styleExactButtons, 400);
+})();
+  (function bindDirectCartQtyEdit() {
+  document.addEventListener("change", function (e) {
+    var target = e.target;
+    if (!target || target.tagName !== "INPUT") return;
+    if (target.closest && target.closest("#cartItems, .cart-items, .ticket-items, #ticketItems, .cart-item")) {
+      if (target.type === "number" || /qty|cant/i.test(target.className || "") || /qty|cant/i.test(target.id || "")) {
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var target = e.target;
+    if (!target || target.tagName !== "INPUT") return;
+    if (target.closest && target.closest("#cartItems, .cart-items, .ticket-items, #ticketItems, .cart-item")) {
+      if (target.type === "number" || /qty|cant/i.test(target.className || "") || /qty|cant/i.test(target.id || "")) {
+        e.preventDefault();
+        target.blur();
+      }
+    }
+  });
 })();
  </script>  
  <script>
