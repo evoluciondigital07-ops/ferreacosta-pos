@@ -4499,6 +4499,69 @@ window.printLabelsA4 = function () {
     startObserver();
   }
 })();
+  (function guardCashDenomsByTicketTotal() {
+  function getTicketTotalValue() {
+    var bodyText = (document.body && document.body.innerText) || "";
+    var match = bodyText.match(/TOTAL\s*\$?\s*([0-9]+(?:[.,][0-9]{1,2})?)/i);
+    if (match && match[1]) {
+      var val = parseFloat(match[1].replace(",", "."));
+      if (!isNaN(val)) return val;
+    }
+    return 0;
+  }
+
+  function isCashControlButton(btn) {
+    if (!btn || btn.tagName !== "BUTTON") return false;
+    var txt = (btn.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!txt) return false;
+    if (/^\$?\s*(0\.05|0\.10|0\.25|0\.50|1\.00|1|5|10|20|50|100)$/.test(txt)) return true;
+    if (txt.indexOf("monto exacto") !== -1) return true;
+    if (/^\+\s*\$?\s*\d+([.,]\d+)?$/.test(txt)) return true;
+    if (txt.indexOf("borrar monto") !== -1) return true;
+    return false;
+  }
+
+  function syncCashControlsState() {
+    var total = getTicketTotalValue();
+    var hasTicketAmount = total > 0.0001;
+    var btns = document.querySelectorAll("button");
+
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      if (!isCashControlButton(btn)) continue;
+
+      btn.disabled = !hasTicketAmount;
+      btn.setAttribute("aria-disabled", hasTicketAmount ? "false" : "true");
+      btn.style.opacity = hasTicketAmount ? "" : "0.35";
+      btn.style.cursor = hasTicketAmount ? "" : "not-allowed";
+      btn.style.pointerEvents = hasTicketAmount ? "" : "none";
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (btn && isCashControlButton(btn) && getTicketTotalValue() <= 0.0001) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      syncCashControlsState();
+    }
+  }, true);
+
+  function initGuard() {
+    syncCashControlsState();
+    if (window.MutationObserver && document.body) {
+      var obs = new MutationObserver(syncCashControlsState);
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    setInterval(syncCashControlsState, 250);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGuard);
+  } else {
+    initGuard();
+  }
+})();
  </script>  
  <script>
   if ("serviceWorker" in navigator) {
