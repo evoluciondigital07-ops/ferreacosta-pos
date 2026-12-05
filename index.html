@@ -1123,6 +1123,34 @@
   border-radius: 10px;
   border: 1px solid var(--border);
 }
+.lbl-options-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  background: var(--panel);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+.lbl-options-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.lbl-batch-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+  background: var(--panel);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
 .lbl-preview-wrap {
   overflow-x: auto;
   padding: 8px 0;
@@ -1132,45 +1160,111 @@
   min-height: 297mm;
   background: #ffffff;
   margin: 0 auto 16px auto;
-  padding: 6mm;
+  padding: 5mm 6mm;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+.lbl-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #475569;
+  padding-bottom: 2mm;
+  border-bottom: 0.5px solid #e2e8f0;
+  margin-bottom: 1.5mm;
+}
+.lbl-sheet-grid {
+  flex: 1;
   display: grid;
   gap: 0;
-  border: 1px solid #cbd5e1;
 }
 .lbl-grid-30 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(10, 1fr); }
 .lbl-grid-21 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(7, 1fr); }
 .lbl-grid-12 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
 
 .lbl-sticker {
-  border: 1px dashed #64748b;
-  padding: 2mm 3mm;
+  border: 1px dashed #cbd5e1;
+  padding: 1.8mm 2.8mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  align-items: stretch;
   overflow: hidden;
   background: #ffffff;
-  color: #000000;
+  color: #0f172a;
+}
+.lbl-a4-sheet.no-guides .lbl-sticker {
+  border-color: transparent;
+}
+.lbl-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  gap: 6px;
+  min-height: 11px;
+}
+.lbl-brand {
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+.lbl-price {
+  font-size: 9px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  margin-left: auto;
 }
 .lbl-title {
-  font-size: 9px;
-  font-weight: 700;
+  font-size: 8.2px;
+  font-weight: 600;
   line-height: 1.15;
+  text-align: center;
+  color: #0f172a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.lbl-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 8.5px;
-  font-weight: 700;
 }
 .lbl-barcode-box {
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
+}
+.lbl-barcode-box svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.lbl-code-center {
+  text-align: center;
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lbl-sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 7px;
+  color: #64748b;
+  padding-top: 1.5mm;
+  border-top: 0.5px solid #e2e8f0;
+  margin-top: 1.5mm;
 }
 
 @media print {
@@ -1198,6 +1292,8 @@
     min-height: auto !important;
   }
   body.printing-labels .lbl-toolbar,
+  body.printing-labels .lbl-options-bar,
+  body.printing-labels .lbl-batch-box,
   body.printing-labels #lblProductSelector {
     display: none !important;
   }
@@ -1216,7 +1312,6 @@
     break-after: auto;
   }
 }
-
  </style>  
 </head>  
 <body>  
@@ -1456,9 +1551,9 @@
     <label>
       Formato A4:
       <select id="lblFormatSelect" onchange="renderLabelsPreview()">
-        <option value="30" selected>30 etiquetas (3×10)</option>
-        <option value="21">21 etiquetas (3×7)</option>
-        <option value="12">12 etiquetas (2×6)</option>
+        <option value="30">30 / hoja (50 × 25 mm · 3×10)</option>
+        <option value="21">21 / hoja (65 × 35 mm · 3×7)</option>
+        <option value="12" selected>12 / hoja (100 × 40 mm · 2×6)</option>
       </select>
     </label>
 
@@ -1469,9 +1564,22 @@
       oninput="renderLabelsProductList()"
     />
 
-    <button type="button" onclick="addCustomLabelItem()">+ Etiqueta manual</button>
     <button type="button" onclick="clearLabelsSelection()">Limpiar selección</button>
-    <button type="button" class="btn-green" onclick="printLabelsA4()">🖨️ Imprimir A4</button>
+    <button type="button" class="btn-green" onclick="printLabelsA4()">🖨️ Imprimir Hoja A4</button>
+  </div>
+
+  <div class="lbl-options-bar">
+    <label><input type="checkbox" id="lblShowBrand" checked onchange="renderLabelsPreview()" /> Mostrar encabezado FERREACOSTA</label>
+    <label><input type="checkbox" id="lblShowPrice" checked onchange="renderLabelsPreview()" /> Mostrar precio PVP ($)</label>
+    <label><input type="checkbox" id="lblShowGuides" checked onchange="renderLabelsPreview()" /> Guías punteadas de corte</label>
+  </div>
+
+  <div class="lbl-batch-box">
+    <input id="lblBatchCode" type="text" placeholder="Código interno (Code 128)" />
+    <input id="lblBatchName" type="text" placeholder="Nombre del producto / presentación" />
+    <input id="lblBatchPrice" type="number" step="0.01" min="0" placeholder="PVP ($)" />
+    <input id="lblBatchQty" type="number" min="1" value="12" placeholder="Cantidad en hoja" />
+    <button type="button" class="btn-green" onclick="addBatchLabelFromInputs()">+ Agregar lote</button>
   </div>
 
   <div id="lblProductSelector" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:8px; margin-bottom:14px;"></div>
@@ -4118,13 +4226,27 @@ window.addLabelToSheet = function (sku, name, price, copies) {
   renderLabelsPreview();
 };
 
+window.addBatchLabelFromInputs = function () {
+  var codeEl = el("lblBatchCode");
+  var nameEl = el("lblBatchName");
+  var priceEl = el("lblBatchPrice");
+  var qtyEl = el("lblBatchQty");
+
+  var sku = ((codeEl && codeEl.value) || "").trim() || "FA-0001";
+  var name = ((nameEl && nameEl.value) || "").trim() || "Producto FERREACOSTA";
+  var price = parseFloat((priceEl && priceEl.value) || "0") || 0;
+  var copies = Math.max(1, parseInt((qtyEl && qtyEl.value) || "1", 10) || 1);
+
+  addLabelToSheet(sku, name, price, copies);
+};
+
 window.addCustomLabelItem = function () {
-  var name = prompt("Nombre del producto para la etiqueta:");
+  var name = prompt("Nombre del producto / presentación:");
   if (!name) return;
-  var sku = prompt("Código / SKU para código de barras:", "FER-001") || "FER-001";
-  var priceInput = prompt("PVP con IVA ($):", "0.00");
-  var copiesInput = prompt("Cantidad de etiquetas:", "1");
-  addLabelToSheet(sku, name, parseFloat(priceInput) || 0, parseInt(copiesInput, 10) || 1);
+  var sku = prompt("Código interno (Code 128):", "FA-0001") || "FA-0001";
+  var priceInput = prompt("PVP ($):", "0.00");
+  var copiesInput = prompt("Cantidad en hoja:", "1");
+  addLabelToSheet(sku, name, parseFloat(String(priceInput || "0").replace(",", ".")) || 0, parseInt(copiesInput, 10) || 1);
 };
 
 window.clearLabelsSelection = function () {
@@ -4133,9 +4255,16 @@ window.clearLabelsSelection = function () {
 };
 
 window.renderLabelsPreview = function () {
-  var format = Number((el("lblFormatSelect") && el("lblFormatSelect").value) || 30);
+  var format = Number((el("lblFormatSelect") && el("lblFormatSelect").value) || 12);
+  var showBrand = !el("lblShowBrand") || el("lblShowBrand").checked;
+  var showPrice = !el("lblShowPrice") || el("lblShowPrice").checked;
+  var showGuides = !el("lblShowGuides") || el("lblShowGuides").checked;
   var container = el("lblSheetsContainer");
   if (!container) return;
+
+  var dimLabel = format === 30 ? "50×25mm • 3×10" : (format === 21 ? "65×35mm • 3×7" : "100×40mm • 2×6");
+  var barHeight = format === 30 ? 32 : (format === 21 ? 38 : 44);
+  var barWidth = format === 30 ? 150 : (format === 21 ? 175 : 210);
 
   var expanded = [];
   for (var i = 0; i < lblSelectedItems.length; i++) {
@@ -4147,9 +4276,19 @@ window.renderLabelsPreview = function () {
 
   if (!expanded.length) {
     container.innerHTML = (
-      '<div class="lbl-a4-sheet lbl-grid-' + format + '">' +
-        '<div class="lbl-sticker" style="grid-column:1/-1;align-items:center;justify-content:center;border-style:solid;">' +
-          'Selecciona productos arriba o pulsa <b>+ Etiqueta manual</b> para armar tu plancha A4 (' + format + ' etiquetas).' +
+      '<div class="lbl-a4-sheet ' + (showGuides ? "" : "no-guides") + '">' +
+        '<div class="lbl-sheet-header">' +
+          '<span>FERREACOSTA • ETIQUETAS INTERNAS CODE 128B (ALTA DEFINICIÓN)</span>' +
+          '<span>A4 210×297mm • ' + dimLabel + '</span>' +
+        '</div>' +
+        '<div class="lbl-sheet-grid lbl-grid-' + format + '">' +
+          '<div class="lbl-sticker" style="grid-column:1/-1;align-items:center;justify-content:center;border-style:solid;">' +
+            'Selecciona productos del catálogo o usa <b>+ Agregar lote</b> para armar tu plancha A4 (' + format + ' etiquetas).' +
+          '</div>' +
+        '</div>' +
+        '<div class="lbl-sheet-footer">' +
+          '<span>Imprimir a Escala 100% • Papel Adhesivo Mate</span>' +
+          '<span>Simbología: Code 128B</span>' +
         '</div>' +
       '</div>'
     );
@@ -4161,21 +4300,36 @@ window.renderLabelsPreview = function () {
     sheets.push(expanded.slice(s, s + format));
   }
 
-  container.innerHTML = sheets.map(function (sheetItems) {
+  var totalSheets = sheets.length;
+
+  container.innerHTML = sheets.map(function (sheetItems, sheetIdx) {
     var stickersHtml = sheetItems.map(function (st) {
       return (
         '<div class="lbl-sticker">' +
-          '<div class="lbl-title">' + escapeLabelHtml(st.name) + '</div>' +
-          '<div class="lbl-barcode-box">' + encodeCode128BSvg(st.sku) + '</div>' +
-          '<div class="lbl-meta">' +
-            '<span>' + escapeLabelHtml(st.sku) + '</span>' +
-            '<span>$' + st.price.toFixed(2) + '</span>' +
+          '<div class="lbl-top-row">' +
+            (showBrand ? '<span class="lbl-brand">FERREACOSTA</span>' : '<span></span>') +
+            (showPrice ? '<span class="lbl-price">$' + st.price.toFixed(2) + '</span>' : '') +
           '</div>' +
+          '<div class="lbl-title">' + escapeLabelHtml(st.name) + '</div>' +
+          '<div class="lbl-barcode-box">' + encodeCode128BSvg(st.sku, barWidth, barHeight) + '</div>' +
+          '<div class="lbl-code-center">' + escapeLabelHtml(st.sku) + '</div>' +
         '</div>'
       );
     }).join("");
 
-    return '<div class="lbl-a4-sheet lbl-grid-' + format + '">' + stickersHtml + '</div>';
+    return (
+      '<div class="lbl-a4-sheet ' + (showGuides ? "" : "no-guides") + '">' +
+        '<div class="lbl-sheet-header">' +
+          '<span>FERREACOSTA • ETIQUETAS INTERNAS CODE 128B (ALTA DEFINICIÓN)</span>' +
+          '<span>A4 210×297mm • ' + sheetItems.length + '/' + format + ' etiq. (' + (sheetIdx + 1) + '/' + totalSheets + ')</span>' +
+        '</div>' +
+        '<div class="lbl-sheet-grid lbl-grid-' + format + '">' + stickersHtml + '</div>' +
+        '<div class="lbl-sheet-footer">' +
+          '<span>Imprimir a Escala 100% • Papel Adhesivo Mate</span>' +
+          '<span>Simbología: Code 128B</span>' +
+        '</div>' +
+      '</div>'
+    );
   }).join("");
 };
 
