@@ -1105,6 +1105,118 @@
   transform: scale(0.97);
 }
 
+  #labelsView {
+  display: none;
+  padding: 14px;
+  background: var(--bg);
+  min-height: 100dvh;
+  color: var(--text);
+}
+.lbl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  background: var(--panel);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.lbl-preview-wrap {
+  overflow-x: auto;
+  padding: 8px 0;
+}
+.lbl-a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  margin: 0 auto 16px auto;
+  padding: 6mm;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0;
+  border: 1px solid #cbd5e1;
+}
+.lbl-grid-30 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(10, 1fr); }
+.lbl-grid-21 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(7, 1fr); }
+.lbl-grid-12 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
+
+.lbl-sticker {
+  border: 1px dashed #64748b;
+  padding: 2mm 3mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: #ffffff;
+  color: #000000;
+}
+.lbl-title {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lbl-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.lbl-barcode-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@media print {
+  body:not(.printing-labels) #labelsView {
+    display: none !important;
+  }
+  body.printing-labels header,
+  body.printing-labels main.container,
+  body.printing-labels #printReceiptArea,
+  body.printing-labels .modal-backdrop,
+  body.printing-labels .toast,
+  body.printing-labels .no-print {
+    display: none !important;
+  }
+  body.printing-labels {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.printing-labels #labelsView {
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    min-height: auto !important;
+  }
+  body.printing-labels .lbl-toolbar,
+  body.printing-labels #lblProductSelector {
+    display: none !important;
+  }
+  body.printing-labels .lbl-preview-wrap {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  body.printing-labels .lbl-a4-sheet {
+    border: none !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  body.printing-labels .lbl-a4-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+
  </style>  
 </head>  
 <body>  
@@ -1126,6 +1238,7 @@
  </label>  
  <button type="button" id="btnFullscreen" class="btn-sm">⛶ Pantalla</button>  
  <button type="button" id="btnLockScreen" class="btn-sm" title="Bloquear salida de pantalla completa">🔓 Bloquear</button>  
+ <button type="button" id="btnOpenLabels" class="btn-sm" onclick="openLabelsView()">🏷️ Etiquetas A4</button>
  </div>  
  </div>  
  </div>  
@@ -1336,7 +1449,37 @@
  </div>  
  </section>  
  </main>  
-  
+ <section id="labelsView">
+  <div class="lbl-toolbar">
+    <button type="button" onclick="closeLabelsView()">← Volver al POS</button>
+
+    <label>
+      Formato A4:
+      <select id="lblFormatSelect" onchange="renderLabelsPreview()">
+        <option value="30" selected>30 etiquetas (3×10)</option>
+        <option value="21">21 etiquetas (3×7)</option>
+        <option value="12">12 etiquetas (2×6)</option>
+      </select>
+    </label>
+
+    <input
+      id="lblSearchInput"
+      type="text"
+      placeholder="Buscar por SKU, código o producto..."
+      oninput="renderLabelsProductList()"
+    />
+
+    <button type="button" onclick="addCustomLabelItem()">+ Etiqueta manual</button>
+    <button type="button" onclick="clearLabelsSelection()">Limpiar selección</button>
+    <button type="button" class="btn-green" onclick="printLabelsA4()">🖨️ Imprimir A4</button>
+  </div>
+
+  <div id="lblProductSelector" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:8px; margin-bottom:14px;"></div>
+
+  <div class="lbl-preview-wrap">
+    <div id="lblSheetsContainer"></div>
+  </div>
+</section>
  <div id="vendorModal" class="modal-backdrop">  
  <div class="modal">  
  <div class="card-title" style="margin-bottom:8px;">  
@@ -3823,6 +3966,233 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     });
   }
 })();
+  var CODE128B_PATTERNS = [
+  "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+  "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+  "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+  "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+  "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+  "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+  "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+  "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+  "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+  "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+  "114131","311141","411131","211412","211214","211232","2331112"
+];
+var CODE128B_START = 104;
+var CODE128B_STOP = 106;
+var lblSelectedItems = [];
+
+function escapeLabelHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getPosCatalogItems() {
+  if (!Array.isArray(catalog) || !catalog.length) return [];
+  return catalog.map(function (row, idx) {
+    var altCode = (row && (row.codigosAlternos || row.codigos_alternos || row.codigo_barras || row.barras)) || "";
+    var unitPrice = typeof getUnitPrice === "function" ? getUnitPrice(row) : (Number(row && row.precio) || 0);
+    return {
+      sku: String((row && (row.sku || row.codigo)) || ("ITEM-" + (idx + 1))).trim(),
+      alt: String(altCode || "").trim(),
+      name: String((row && (row.nombre || row.producto)) || "Producto").trim(),
+      price: Number(unitPrice) || 0
+    };
+  });
+}
+
+function encodeCode128BSvg(rawText, widthPx, heightPx) {
+  var wPx = widthPx || 170;
+  var hPx = heightPx || 34;
+  var text = String(rawText || "").trim() || "FERREACOSTA";
+  var checksum = CODE128B_START;
+  var codes = [CODE128B_START];
+
+  for (var i = 0; i < text.length; i++) {
+    var code = text.charCodeAt(i) - 32;
+    if (code < 0 || code > 94) code = 0;
+    codes.push(code);
+    checksum += code * (i + 1);
+  }
+
+  codes.push(checksum % 103);
+  codes.push(CODE128B_STOP);
+
+  var quietModules = 10;
+  var bars = [];
+  var cursor = quietModules;
+
+  for (var cIdx = 0; cIdx < codes.length; cIdx++) {
+    var pattern = CODE128B_PATTERNS[codes[cIdx]];
+    for (var j = 0; j < pattern.length; j++) {
+      var w = Number(pattern[j]);
+      if (j % 2 === 0) {
+        bars.push({ x: cursor, w: w });
+      }
+      cursor += w;
+    }
+  }
+
+  var totalModules = cursor + quietModules;
+  var rectsSvg = bars.map(function (b) {
+    return '<rect x="' + b.x + '" y="0" width="' + b.w + '" height="100" fill="#000000"/>';
+  }).join("");
+
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalModules + ' 100" width="' + wPx + '" height="' + hPx + '" shape-rendering="crispEdges" aria-label="Código de barras ' + escapeLabelHtml(text) + '">' +
+      '<rect x="0" y="0" width="' + totalModules + '" height="100" fill="#ffffff"/>' +
+      rectsSvg +
+    '</svg>'
+  );
+}
+
+window.openLabelsView = function () {
+  if (typeof stopCameraScanner === "function") {
+    try { stopCameraScanner(true); } catch (_) {}
+  }
+  if (typeof blurActiveKeyboard === "function") blurActiveKeyboard();
+  document.body.classList.remove("printing-labels");
+  var mainEl = document.querySelector("main.container");
+  var headerEl = document.querySelector("header");
+  if (mainEl) mainEl.style.display = "none";
+  if (headerEl) headerEl.style.display = "none";
+  var viewEl = el("labelsView");
+  if (viewEl) viewEl.style.display = "block";
+  renderLabelsProductList();
+  renderLabelsPreview();
+};
+
+window.closeLabelsView = function () {
+  document.body.classList.remove("printing-labels");
+  var viewEl = el("labelsView");
+  if (viewEl) viewEl.style.display = "none";
+  var mainEl = document.querySelector("main.container");
+  var headerEl = document.querySelector("header");
+  if (mainEl) mainEl.style.display = "";
+  if (headerEl) headerEl.style.display = "";
+  if (typeof focusScanInput === "function") focusScanInput();
+};
+
+window.renderLabelsProductList = function () {
+  var container = el("lblProductSelector");
+  if (!container) return;
+  var term = ((el("lblSearchInput") && el("lblSearchInput").value) || "").toLowerCase().trim();
+  var items = getPosCatalogItems().filter(function (it) {
+    return (
+      !term ||
+      it.sku.toLowerCase().indexOf(term) !== -1 ||
+      it.alt.toLowerCase().indexOf(term) !== -1 ||
+      it.name.toLowerCase().indexOf(term) !== -1
+    );
+  }).slice(0, 24);
+
+  if (!items.length) {
+    container.innerHTML = '<div class="card" style="margin:0;padding:10px;">Usa <b>+ Etiqueta manual</b> para agregar códigos o productos al instante.</div>';
+    return;
+  }
+
+  container.innerHTML = items.map(function (it) {
+    return (
+      '<div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<div style="overflow:hidden;">' +
+          '<div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeLabelHtml(it.name) + '</div>' +
+          '<div style="font-size:11px;color:var(--muted);">SKU: ' + escapeLabelHtml(it.sku) + ' · $' + it.price.toFixed(2) + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn-green btn-sm" onclick=\'addLabelToSheet(' + JSON.stringify(it.sku) + ', ' + JSON.stringify(it.name) + ', ' + it.price + ')\'>+1</button>' +
+      '</div>'
+    );
+  }).join("");
+};
+
+window.addLabelToSheet = function (sku, name, price, copies) {
+  lblSelectedItems.push({
+    sku: String(sku || "FER-001").trim(),
+    name: String(name || "Producto").trim(),
+    price: Number(price) || 0,
+    copies: Math.max(1, Number(copies) || 1)
+  });
+  renderLabelsPreview();
+};
+
+window.addCustomLabelItem = function () {
+  var name = prompt("Nombre del producto para la etiqueta:");
+  if (!name) return;
+  var sku = prompt("Código / SKU para código de barras:", "FER-001") || "FER-001";
+  var priceInput = prompt("PVP con IVA ($):", "0.00");
+  var copiesInput = prompt("Cantidad de etiquetas:", "1");
+  addLabelToSheet(sku, name, parseFloat(priceInput) || 0, parseInt(copiesInput, 10) || 1);
+};
+
+window.clearLabelsSelection = function () {
+  lblSelectedItems = [];
+  renderLabelsPreview();
+};
+
+window.renderLabelsPreview = function () {
+  var format = Number((el("lblFormatSelect") && el("lblFormatSelect").value) || 30);
+  var container = el("lblSheetsContainer");
+  if (!container) return;
+
+  var expanded = [];
+  for (var i = 0; i < lblSelectedItems.length; i++) {
+    var item = lblSelectedItems[i];
+    for (var c = 0; c < item.copies; c++) {
+      expanded.push(item);
+    }
+  }
+
+  if (!expanded.length) {
+    container.innerHTML = (
+      '<div class="lbl-a4-sheet lbl-grid-' + format + '">' +
+        '<div class="lbl-sticker" style="grid-column:1/-1;align-items:center;justify-content:center;border-style:solid;">' +
+          'Selecciona productos arriba o pulsa <b>+ Etiqueta manual</b> para armar tu plancha A4 (' + format + ' etiquetas).' +
+        '</div>' +
+      '</div>'
+    );
+    return;
+  }
+
+  var sheets = [];
+  for (var s = 0; s < expanded.length; s += format) {
+    sheets.push(expanded.slice(s, s + format));
+  }
+
+  container.innerHTML = sheets.map(function (sheetItems) {
+    var stickersHtml = sheetItems.map(function (st) {
+      return (
+        '<div class="lbl-sticker">' +
+          '<div class="lbl-title">' + escapeLabelHtml(st.name) + '</div>' +
+          '<div class="lbl-barcode-box">' + encodeCode128BSvg(st.sku) + '</div>' +
+          '<div class="lbl-meta">' +
+            '<span>' + escapeLabelHtml(st.sku) + '</span>' +
+            '<span>$' + st.price.toFixed(2) + '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    return '<div class="lbl-a4-sheet lbl-grid-' + format + '">' + stickersHtml + '</div>';
+  }).join("");
+};
+
+window.printLabelsA4 = function () {
+  renderLabelsPreview();
+  document.body.classList.add("printing-labels");
+  var cleaned = false;
+  var cleanup = function () {
+    if (cleaned) return;
+    cleaned = true;
+    document.body.classList.remove("printing-labels");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+  setTimeout(cleanup, 1500);
+};
  </script>  
  <script>
   if ("serviceWorker" in navigator) {
