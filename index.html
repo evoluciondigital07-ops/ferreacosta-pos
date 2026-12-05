@@ -1166,7 +1166,7 @@
   flex-direction: column;
   justify-content: space-between;
   border: 1px solid #cbd5e1;
-  color: #0f172a;
+  color: #000000;
 }
 .lbl-sheet-header {
   display: flex;
@@ -1174,9 +1174,9 @@
   align-items: baseline;
   font-size: 7.5px;
   font-weight: 700;
-  color: #475569;
+  color: #334155;
   padding-bottom: 2mm;
-  border-bottom: 0.5px solid #e2e8f0;
+  border-bottom: 0.5px solid #cbd5e1;
   margin-bottom: 1.5mm;
 }
 .lbl-sheet-grid {
@@ -1190,14 +1190,14 @@
 
 .lbl-sticker {
   border: 1px dashed #cbd5e1;
-  padding: 1.8mm 2.8mm;
+  padding: 1.2mm 2mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: stretch;
   overflow: hidden;
   background: #ffffff;
-  color: #0f172a;
+  color: #000000;
 }
 .lbl-a4-sheet.no-guides .lbl-sticker {
   border-color: transparent;
@@ -1207,51 +1207,56 @@
   justify-content: space-between;
   align-items: baseline;
   width: 100%;
-  gap: 6px;
-  min-height: 11px;
+  gap: 4px;
+  min-height: 10px;
 }
 .lbl-brand {
-  font-size: 7.5px;
+  font-size: 6.8px;
   font-weight: 800;
   letter-spacing: 0.4px;
   text-transform: uppercase;
-  color: #0f172a;
+  color: #000000;
 }
 .lbl-price {
   font-size: 9px;
-  font-weight: 800;
-  color: #0f172a;
+  font-weight: 900;
+  color: #000000;
   white-space: nowrap;
   margin-left: auto;
 }
 .lbl-title {
-  font-size: 8.2px;
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: 7.6px;
+  font-weight: 700;
+  line-height: 1.1;
   text-align: center;
-  color: #0f172a;
+  color: #000000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin: 0.5px 0;
 }
 .lbl-barcode-box {
   width: 100%;
+  flex: 1;
+  min-height: 22px;
   display: flex;
   justify-content: center;
   align-items: center;
+  background: #ffffff;
 }
 .lbl-barcode-box svg {
-  max-width: 100%;
-  height: auto;
+  width: 100%;
+  height: 100%;
+  max-height: 46px;
   display: block;
 }
 .lbl-code-center {
   text-align: center;
   font-size: 7.8px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  line-height: 1.1;
-  color: #0f172a;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  line-height: 1.12;
+  color: #000000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1261,12 +1266,11 @@
   justify-content: space-between;
   align-items: baseline;
   font-size: 7px;
-  color: #64748b;
+  color: #475569;
   padding-top: 1.5mm;
-  border-top: 0.5px solid #e2e8f0;
+  border-top: 0.5px solid #cbd5e1;
   margin-top: 1.5mm;
 }
-
 @media print {
   body:not(.printing-labels) #labelsView {
     display: none !important;
@@ -4129,7 +4133,7 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     });
   }
 })();
-  var CODE128B_PATTERNS = [
+ var CODE128B_PATTERNS = [
   "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
   "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
   "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
@@ -4169,14 +4173,15 @@ function getPosCatalogItems() {
 }
 
 function encodeCode128BSvg(rawText, widthPx, heightPx) {
-  var wPx = widthPx || 170;
-  var hPx = heightPx || 34;
-  var text = String(rawText || "").trim() || "FERREACOSTA";
+  var wPx = widthPx || 220;
+  var hPx = heightPx || 38;
+  var text = String(rawText || "").replace(/[\r\n]+/g, "").trim() || "FERREACOSTA";
   var checksum = CODE128B_START;
   var codes = [CODE128B_START];
 
   for (var i = 0; i < text.length; i++) {
-    var code = text.charCodeAt(i) - 32;
+    var charCode = text.charCodeAt(i);
+    var code = charCode - 32;
     if (code < 0 || code > 94) code = 0;
     codes.push(code);
     checksum += code * (i + 1);
@@ -4185,7 +4190,7 @@ function encodeCode128BSvg(rawText, widthPx, heightPx) {
   codes.push(checksum % 103);
   codes.push(CODE128B_STOP);
 
-  var quietModules = 10;
+  var quietModules = text.length <= 8 ? 10 : 14;
   var bars = [];
   var cursor = quietModules;
 
@@ -4206,7 +4211,7 @@ function encodeCode128BSvg(rawText, widthPx, heightPx) {
   }).join("");
 
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalModules + ' 100" width="' + wPx + '" height="' + hPx + '" shape-rendering="crispEdges" aria-label="Código de barras ' + escapeLabelHtml(text) + '">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalModules + ' 100" width="' + wPx + '" height="' + hPx + '" preserveAspectRatio="none" shape-rendering="crispEdges" aria-label="Código de barras ' + escapeLabelHtml(text) + '">' +
       '<rect x="0" y="0" width="' + totalModules + '" height="100" fill="#ffffff"/>' +
       rectsSvg +
     '</svg>'
@@ -4254,7 +4259,7 @@ window.renderLabelsProductList = function () {
   }).slice(0, 24);
 
   if (!items.length) {
-    container.innerHTML = '<div class="card" style="margin:0;padding:10px;">Usa <b>+ Etiqueta manual</b> para agregar códigos o productos al instante.</div>';
+    container.innerHTML = '<div class="card" style="margin:0;padding:10px;">Usa <b>+ Agregar lote</b> para agregar códigos o productos al instante.</div>';
     return;
   }
 
@@ -4318,8 +4323,8 @@ window.renderLabelsPreview = function () {
   if (!container) return;
 
   var dimLabel = format === 30 ? "50×25mm • 3×10" : (format === 21 ? "65×35mm • 3×7" : "100×40mm • 2×6");
-  var barHeight = format === 30 ? 32 : (format === 21 ? 38 : 44);
-  var barWidth = format === 30 ? 150 : (format === 21 ? 175 : 210);
+  var barHeight = format === 30 ? 34 : (format === 21 ? 40 : 48);
+  var barWidth = format === 30 ? 190 : (format === 21 ? 230 : 280);
 
   var expanded = [];
   for (var i = 0; i < lblSelectedItems.length; i++) {
