@@ -4456,22 +4456,48 @@ window.printLabelsA4 = function () {
     return false;
   }
 
-  function run() {
-    var btns = document.querySelectorAll("button");
+  function hideOkInNode(root) {
+    if (!root) return;
+    if (root.tagName === "BUTTON") {
+      var txt = (root.textContent || "").trim().toLowerCase();
+      if (txt === "ok" && isInsideSaleTicket(root)) {
+        root.style.setProperty("display", "none", "important");
+        root.remove();
+      }
+      return;
+    }
+    if (!root.querySelectorAll) return;
+    var btns = root.querySelectorAll("button");
     for (var i = 0; i < btns.length; i++) {
-      var txt = (btns[i].textContent || "").trim().toLowerCase();
-      if (txt === "ok" && isInsideSaleTicket(btns[i])) {
+      var bTxt = (btns[i].textContent || "").trim().toLowerCase();
+      if (bTxt === "ok" && isInsideSaleTicket(btns[i])) {
         btns[i].style.setProperty("display", "none", "important");
+        btns[i].remove();
       }
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", run);
-  } else {
-    run();
+  function startObserver() {
+    hideOkInNode(document.body);
+    if (!window.MutationObserver || !document.body) return;
+    var obs = new MutationObserver(function (mutations) {
+      for (var m = 0; m < mutations.length; m++) {
+        var added = mutations[m].addedNodes;
+        for (var n = 0; n < added.length; n++) {
+          if (added[n].nodeType === 1) {
+            hideOkInNode(added[n]);
+          }
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
   }
-  setInterval(run, 400);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startObserver);
+  } else {
+    startObserver();
+  }
 })();
  </script>  
  <script>
