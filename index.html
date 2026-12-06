@@ -1931,26 +1931,40 @@ button[id*="Exact" i]:active {
  t._timer = setTimeout(function () { t.style.display = "none"; }, 2800);  
  }  
   
- function playBeep(success) {  
- if (!el("soundToggle") || !el("soundToggle").checked) return;  
- try {  
- var AudioCtx = window.AudioContext || window.webkitAudioContext;  
- if (!AudioCtx) return;  
- if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();  
- if (sharedAudioCtx.state === "suspended") {  
- sharedAudioCtx.resume().catch(function () {});  
- }  
- var osc = sharedAudioCtx.createOscillator();  
- var gain = sharedAudioCtx.createGain();  
- osc.type = success ? "square" : "sawtooth";  
- osc.frequency.setValueAtTime(success ? 1850 : 320, sharedAudioCtx.currentTime);  
- gain.gain.setValueAtTime(0.08, sharedAudioCtx.currentTime);  
- osc.connect(gain);  
- gain.connect(sharedAudioCtx.destination);  
- osc.start();  
- osc.stop(sharedAudioCtx.currentTime + (success ? 0.11 : 0.22));  
- } catch (_) {}  
- }  
+ function playBeep(success) {
+  if (!el("soundToggle") || !el("soundToggle").checked) return;
+  try {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+
+    var triggerTone = function () {
+      if (!sharedAudioCtx || sharedAudioCtx.state !== "running") return;
+      var now = sharedAudioCtx.currentTime;
+      var osc = sharedAudioCtx.createOscillator();
+      var gain = sharedAudioCtx.createGain();
+
+      osc.type = success ? "triangle" : "sawtooth";
+      osc.frequency.setValueAtTime(success ? 1560 : 300, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(success ? 0.14 : 0.11, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (success ? 0.14 : 0.24));
+
+      osc.connect(gain);
+      gain.connect(sharedAudioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + (success ? 0.15 : 0.25));
+    };
+
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().then(triggerTone).catch(function () {});
+    } else {
+      triggerTone();
+    }
+  } catch (_) {}
+}  
   
  function warnOutOfStock(msg) {  
  playBeep(false);  
