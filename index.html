@@ -1371,6 +1371,22 @@ button[id*="Exact" i]:active {
 .cart-qty-ok {
   display: none !important;
 }
+  /* Reduce el hueco en móvil entre Búsqueda Rápida y Ticket Actual */
+@media (max-width: 768px) {
+  .left-col .card,
+  .right-col .card {
+    margin-bottom: 10px !important;
+  }
+
+  .left-col > :empty,
+  .left-col [style*="display: none"],
+  .left-col [style*="display:none"] {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
+  }
+}
  </style>  
 </head>  
 <body>  
