@@ -1945,17 +1945,17 @@ button[id*="Exact" i]:active {
       var gain = sharedAudioCtx.createGain();
 
       osc.type = success ? "triangle" : "sawtooth";
-      osc.frequency.setValueAtTime(success ? 1560 : 300, now);
+      osc.frequency.setValueAtTime(success ? 1760 : 340, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(success ? 0.14 : 0.11, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (success ? 0.14 : 0.24));
+      gain.gain.linearRampToValueAtTime(success ? 0.16 : 0.12, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (success ? 0.065 : 0.14));
 
       osc.connect(gain);
       gain.connect(sharedAudioCtx.destination);
 
       osc.start(now);
-      osc.stop(now + (success ? 0.15 : 0.25));
+      osc.stop(now + (success ? 0.07 : 0.15));
     };
 
     if (sharedAudioCtx.state === "suspended") {
