@@ -1371,11 +1371,16 @@ button[id*="Exact" i]:active {
 .cart-qty-ok {
   display: none !important;
 }
-  /* Reduce el hueco en móvil entre Búsqueda Rápida y Ticket Actual */
+ /* Cierra el hueco en móvil entre Búsqueda Rápida y Ticket Actual */
 @media (max-width: 768px) {
+  .left-col {
+    gap: 8px !important;
+  }
+
   .left-col .card,
   .right-col .card {
-    margin-bottom: 10px !important;
+    margin-bottom: 8px !important;
+    min-height: 0 !important;
   }
 
   .left-col > :empty,
@@ -1385,6 +1390,7 @@ button[id*="Exact" i]:active {
     margin: 0 !important;
     padding: 0 !important;
     height: 0 !important;
+    min-height: 0 !important;
   }
 }
  </style>  
