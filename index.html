@@ -3062,55 +3062,58 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
  focusScanInput();  
  };  
   
- function syncCatalog(silent) {  
- if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) {  
- el("connBadge").textContent = "Modo Local";  
- el("connBadge").classList.remove("ok");  
- rebuildCatalogIndex();  
- renderCatalog();  
- updateDocNumberBadge();  
- if (!silent) showToast("Usando catalogo local de prueba");  
- return;  
- }  
- flushPendingQueue();  
- if (!silent) el("btnSync").textContent = "Sincronizando...";  
- fetch(APPS_SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" })  
- .then(function (res) { return res.json(); })  
- .then(function (data) {  
- if (Array.isArray(data.items) && data.items.length > 0) {  
- catalog = data.items;  
- localStorage.setItem("fa_catalog", JSON.stringify(catalog));  
- el("connBadge").textContent = "Sheets Conectado";  
- el("connBadge").classList.add("ok");  
- rebuildCatalogIndex();  
- renderCatalog();  
- }  
- if (Array.isArray(data.vendors) && data.vendors.length > 0) {  
- vendors = data.vendors;  
- saveVendors();  
- }  
- var srvVenta = parseInt(data.last_venta_seq, 10) || 0;  
- var locVenta = parseInt(localStorage.getItem("fa_seq_venta") || "0", 10) || 0;  
- if (srvVenta > locVenta) {  
- localStorage.setItem("fa_seq_venta", String(srvVenta));  
- }  
-  
- var srvProf = parseInt(data.last_proforma_seq, 10) || 0;  
- var locProf = parseInt(localStorage.getItem("fa_seq_proforma") || "0", 10) || 0;  
- if (srvProf > locProf) {  
- localStorage.setItem("fa_seq_proforma", String(srvProf));  
- }  
-  
- updateDocNumberBadge();  
- if (!silent) showToast("Catalogo, vendedores y correlativos actualizados");  
- })  
- .catch(function () {  
- if (!silent) showToast("Error al sincronizar con Sheets", true);  
- })  
- .finally(function () {  
- el("btnSync").textContent = "Sincronizar";  
- });  
- }  
+ function syncCatalog(silent) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) {
+    el("connBadge").textContent = "Modo Local";
+    el("connBadge").classList.remove("ok");
+    rebuildCatalogIndex();
+    renderCatalog();
+    updateDocNumberBadge();
+    if (!silent) showToast("Usando catalogo local de prueba");
+    return;
+  }
+  flushPendingQueue();
+  if (!silent) el("btnSync").textContent = "Sincronizando...";
+  fetch(APPS_SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        catalog = data.items;
+        localStorage.setItem("fa_catalog", JSON.stringify(catalog));
+        el("connBadge").textContent = "Sheets Conectado";
+        el("connBadge").classList.add("ok");
+        rebuildCatalogIndex();
+        renderCatalog();
+      }
+      if (Array.isArray(data.vendors) && data.vendors.length > 0) {
+        vendors = data.vendors;
+        saveVendors();
+      }
+
+      var hasPending = Array.isArray(pendingQueue) && pendingQueue.length > 0;
+      if (!hasPending && data.last_venta_seq !== undefined && data.last_venta_seq !== null) {
+        var srvVenta = parseInt(data.last_venta_seq, 10);
+        if (isFinite(srvVenta) && srvVenta >= 0) {
+          localStorage.setItem("fa_seq_venta", String(srvVenta));
+        }
+      }
+      if (!hasPending && data.last_proforma_seq !== undefined && data.last_proforma_seq !== null) {
+        var srvProf = parseInt(data.last_proforma_seq, 10);
+        if (isFinite(srvProf) && srvProf >= 0) {
+          localStorage.setItem("fa_seq_proforma", String(srvProf));
+        }
+      }
+
+      updateDocNumberBadge();
+      if (!silent) showToast("Catalogo, vendedores y correlativos actualizados");
+    })
+    .catch(function () {
+      if (!silent) showToast("Error al sincronizar con Sheets", true);
+    })
+    .finally(function () {
+      el("btnSync").textContent = "Sincronizar";
+    });
+}  
   
  window.buildQrUrl = function (codeText) {  
  var clean = String(codeText || "").trim() || "PROFORMA";  
