@@ -1371,31 +1371,26 @@ button[id*="Exact" i]:active {
 .cart-qty-ok {
   display: none !important;
 }
- /* Cierra el hueco en móvil entre Búsqueda Rápida y Ticket Actual */
-@media (max-width: 768px) {
-  .left-col,
+ @media (max-width: 768px) {
+  main.container {
+    min-height: auto !important;
+    padding-bottom: 12px !important;
+    align-content: start !important;
+    gap: 4px !important;
+  }
+
   .right-col {
-    gap: 6px !important;
+    gap: 4px !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
   }
 
-  .left-col .card:has(#btnToggleCatalog) {
-    margin-bottom: 6px !important;
-    padding-bottom: 10px !important;
+  .left-col > .card:last-child {
+    margin-bottom: 4px !important;
   }
 
-  #catalogCollapsible:empty,
-  #catalogCollapsible[style*="display: none"],
-  #catalogCollapsible[style*="display:none"],
-  #catalogCollapsible[hidden] {
-    display: none !important;
-    height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .right-col #ticketCard {
-    margin-top: 6px !important;
+  .right-col > #ticketCard {
+    margin-top: 0 !important;
   }
 }
  </style>  
