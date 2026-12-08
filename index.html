@@ -4721,29 +4721,38 @@
         _origSyncCatalogAuth.apply(this, arguments);
         if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) return;
         fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store" })
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (d && d.ok && Array.isArray(d.users)) {
-              var merged = Object.assign({}, DEFAULT_PIN_DIRECTORY);
-              d.users.forEach(function (row) {
-                if (row && row.usuario) {
-                  merged[row.usuario] = {
-                    pin: String(row.pin || ""),
-                    rol: String(row.rol || "VENDEDOR").toUpperCase(),
-                    comisionPct: Number(row.comisionPct) || 0
-                  };
-                }
-              });
-              pinDirectory = merged;
-            }
-          })
-          .catch(function () {});
-        fetchSellerStats();
-      };
+  .then(function (r) {
+    if (!r.ok) {
+      throw new Error("Error HTTP al cargar usuarios: " + r.status);
     }
-
-    applyRoleAndCommissionUI();
-    fetchSellerStats();
+    return r.json();
+  })
+  .then(function (d) {
+    if (d && d.ok && Array.isArray(d.users)) {
+      var merged = Object.assign({}, DEFAULT_PIN_DIRECTORY);
+      d.users.forEach(function (row) {
+        if (row && row.usuario) {
+          merged[String(row.usuario).trim()] = {
+            pin: String(row.pin || ""),
+            rol: String(row.rol || "VENDEDOR").toUpperCase(),
+            comisionPct: Number(row.comisionPct) || 0
+          };
+        }
+      });
+      pinDirectory = merged;
+    }
+  })
+  .catch(function (err) {
+    console.warn("No se pudo actualizar directorio de PINs:", err);
+  })
+  .finally(function () {
+    if (typeof applyRoleAndCommissionUI === "function") {
+      applyRoleAndCommissionUI();
+    }
+    if (typeof fetchSellerStats === "function") {
+      fetchSellerStats();
+    }
+  });
   </script>
 </body>
 </html>
