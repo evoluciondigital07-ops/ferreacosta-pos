@@ -1393,6 +1393,60 @@ button[id*="Exact" i]:active {
     margin-top: 0 !important;
   }
 }
+ 
+/* === Roles, Marcador Personal y Panel Gerencial === */
+.role-commission-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.14);
+  color: #e0f2fe;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.role-commission-pill.is-manager {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.15);
+  color: #a7f3d0;
+}
+.mgr-modal-card {
+  max-width: 680px !important;
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+.mgr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 520px) {
+  .mgr-kpi-grid { grid-template-columns: 1fr; }
+}
+.mgr-kpi-box {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.mgr-kpi-box small { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+.mgr-kpi-box strong { display: block; font-size: 1.2rem; color: #34d399; margin-top: 2px; }
+.mgr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.mgr-table th, .mgr-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.mgr-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+.mgr-table td.num, .mgr-table th.num { text-align: right; }
+
  </style>  
 </head>  
 <body>  
@@ -1415,6 +1469,9 @@ button[id*="Exact" i]:active {
  <button type="button" id="btnFullscreen" class="btn-sm">⛶ Pantalla</button>  
  <button type="button" id="btnLockScreen" class="btn-sm" title="Bloquear salida de pantalla completa">🔓 Bloquear</button>  
  <button type="button" id="btnOpenLabels" class="btn-sm" onclick="openLabelsView()">🏷️ Etiquetas A4</button>
+ <span id="sellerCommissionPill" class="role-commission-pill mono-num">👤 Vendedor · Vendido: $0.00 | Com: $0.00</span>
+ <button type="button" id="btnOpenAuthModal" class="btn-sm">🔐 PIN / Rol</button>
+ <button type="button" id="btnOpenManagerModal" class="btn-info btn-sm" style="display:none;">📊 Panel Gerencial</button>
  </div>  
  </div>  
  </div>  
@@ -1683,6 +1740,59 @@ button[id*="Exact" i]:active {
  </div>  
  </div>  
   
+ 
+ <div id="authModal" class="modal-backdrop">
+  <div class="modal">
+   <div class="card-title" style="margin-bottom:8px;">
+    <span>🔐 Acceso por Usuario y PIN</span>
+    <button type="button" id="btnCloseAuthModal" class="btn-sm">X</button>
+   </div>
+   <div style="display:flex; flex-direction:column; gap:8px;">
+    <label class="prod-meta">Usuario / Vendedor</label>
+    <select id="authUserSelect"></select>
+    <label class="prod-meta">PIN de Acceso (4 dígitos)</label>
+    <input id="authPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Ej. 1001" autocomplete="off" />
+    <button type="button" id="btnConfirmPin" class="btn-green" style="margin-top:4px;">Ingresar y Validar PIN</button>
+   </div>
+  </div>
+ </div>
+
+ <div id="managerModal" class="modal-backdrop">
+  <div class="modal mgr-modal-card">
+   <div class="card-title" style="margin-bottom:10px;">
+    <span>📊 Panel Gerencial y Liquidación de Comisiones</span>
+    <button type="button" id="btnCloseManagerModal" class="btn-sm">X</button>
+   </div>
+   <div class="mgr-kpi-grid mono-num">
+    <div class="mgr-kpi-box">
+     <small>Venta Neta Consolidada Pendiente</small>
+     <strong id="mgrTotalVentaPend">$0.00</strong>
+    </div>
+    <div class="mgr-kpi-box">
+     <small>Comisiones Pendientes Total</small>
+     <strong id="mgrTotalComPend">$0.00</strong>
+    </div>
+   </div>
+   <div style="overflow-x:auto;">
+    <table class="mgr-table mono-num">
+     <thead>
+      <tr>
+       <th>Vendedor</th>
+       <th>Rol</th>
+       <th class="num">Venta Pend.</th>
+       <th class="num">Comisión Pend.</th>
+       <th class="num">Acción</th>
+      </tr>
+     </thead>
+     <tbody id="mgrCommissionsBody"></tbody>
+    </table>
+   </div>
+   <div class="prod-meta" style="margin-top:10px;">
+    Al liquidar un vendedor se genera un comprobante <strong>LIQ-...</strong> en <em>Liquidaciones_Comisiones</em> y su saldo pendiente vuelve a <strong>$0.00</strong> sin alterar el historial de ventas.
+   </div>
+  </div>
+ </div>
+
  <div id="printReceiptArea"></div>  
  <div id="toast" class="toast"></div>  
   
@@ -4621,6 +4731,297 @@ window.printLabelsA4 = function () {
   }
 })();
  </script>  
+ <script>
+(function initRolesAndCommissionsModule() {
+  var ROLE_STORAGE_KEY = "fa_pos_session_role";
+  var PIN_VERIFIED_KEY = "fa_pos_pin_verified_user";
+  var COMM_CACHE_KEY = "fa_pos_commissions_cache";
+
+  var currentSessionRole = localStorage.getItem(ROLE_STORAGE_KEY) || "Vendedor";
+  var verifiedPinUser = localStorage.getItem(PIN_VERIFIED_KEY) || "";
+  var commissionsData = JSON.parse(localStorage.getItem(COMM_CACHE_KEY) || "null") || {
+    vendedores: [],
+    totales: { venta_neta_pendiente: 0, comision_pendiente: 0 }
+  };
+
+  function isManager() {
+    var activeVend = String((el("vendedorSelect") && el("vendedorSelect").value) || "").trim().toLowerCase();
+    return currentSessionRole === "Gerente" && verifiedPinUser.toLowerCase() === activeVend;
+  }
+
+  function persistCommissionsCache(dataObj) {
+    if (!dataObj) return;
+    commissionsData = dataObj;
+    try {
+      localStorage.setItem(COMM_CACHE_KEY, JSON.stringify(dataObj));
+    } catch (_) {}
+    renderRoleAndCommissionUI();
+  }
+
+  function renderRoleAndCommissionUI() {
+    var activeVend = String((el("vendedorSelect") && el("vendedorSelect").value) || "Vendedor").trim();
+    var pill = el("sellerCommissionPill");
+    var mgrBtn = el("btnOpenManagerModal");
+    var list = Array.isArray(commissionsData.vendedores) ? commissionsData.vendedores : [];
+    var rowMatch = list.find(function (r) {
+      return String(r.vendedor || "").trim().toLowerCase() === activeVend.toLowerCase();
+    });
+
+    var ventaPend = rowMatch ? Number(rowMatch.venta_neta_pendiente || 0) : 0;
+    var comPend = rowMatch ? Number(rowMatch.comision_pendiente || 0) : 0;
+    var managerActive = isManager();
+
+    if (pill) {
+      pill.className = "role-commission-pill mono-num" + (managerActive ? " is-manager" : "");
+      pill.textContent =
+        (managerActive ? "👑 Gerente: " : "👤 ") +
+        activeVend +
+        " · Vendido: " + fmtMoney(ventaPend) +
+        " | Com. Pend: " + fmtMoney(comPend);
+    }
+
+    if (mgrBtn) {
+      mgrBtn.style.display = managerActive ? "inline-flex" : "none";
+    }
+
+    if (managerActive) {
+      renderManagerModalTable();
+    }
+  }
+
+  function renderManagerModalTable() {
+    var tbody = el("mgrCommissionsBody");
+    var totVentaEl = el("mgrTotalVentaPend");
+    var totComEl = el("mgrTotalComPend");
+    var list = Array.isArray(commissionsData.vendedores) ? commissionsData.vendedores : [];
+
+    var sumVenta = 0;
+    var sumCom = 0;
+    for (var i = 0; i < list.length; i++) {
+      sumVenta += Number(list[i].venta_neta_pendiente || 0);
+      sumCom += Number(list[i].comision_pendiente || 0);
+    }
+
+    if (totVentaEl) totVentaEl.textContent = fmtMoney(sumVenta);
+    if (totComEl) totComEl.textContent = fmtMoney(sumCom);
+
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="prod-meta" style="text-align:center; padding:12px;">Sin datos de comisiones cargados aún. Sincroniza con Sheets.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function (item) {
+      var vName = String(item.vendedor || "");
+      var comVal = Number(item.comision_pendiente || 0);
+      var ventaVal = Number(item.venta_neta_pendiente || 0);
+      var canPay = comVal > 0.0001;
+      return (
+        "<tr>" +
+          "<td><strong>" + escapeLabelHtml(vName) + "</strong></td>" +
+          "<td>" + escapeLabelHtml(item.rol || "Vendedor") + "</td>" +
+          '<td class="num">' + fmtMoney(ventaVal) + "</td>" +
+          '<td class="num" style="color:#34d399; font-weight:700;">' + fmtMoney(comVal) + "</td>" +
+          '<td class="num">' +
+            '<button type="button" class="btn-green btn-sm" ' + (canPay ? "" : "disabled") +
+            ' onclick="window.liquidarComisionDe(' + JSON.stringify(vName) + ')">' +
+            (canPay ? "Liquidar / Pagar" : "$0.00") +
+            "</button>" +
+          "</td>" +
+        "</tr>"
+      );
+    }).join("");
+  }
+
+  window.fetchCommissionsSummary = function (silent) {
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) {
+      renderRoleAndCommissionUI();
+      return Promise.resolve(commissionsData);
+    }
+    return fetch(APPS_SCRIPT_URL + "?action=get_commissions_summary&t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          persistCommissionsCache({
+            vendedores: data.vendedores || [],
+            totales: data.totales || { venta_neta_pendiente: 0, comision_pendiente: 0 }
+          });
+        }
+        return commissionsData;
+      })
+      .catch(function () {
+        if (!silent) showToast("No se pudo actualizar el saldo de comisiones", true);
+        renderRoleAndCommissionUI();
+        return commissionsData;
+      });
+  };
+
+  window.liquidarComisionDe = function (vendorName) {
+    if (!isManager()) {
+      showToast("Solo el rol Gerente puede liquidar comisiones.", true);
+      return;
+    }
+    var cleanName = String(vendorName || "").trim();
+    if (!cleanName) return;
+
+    var okConfirm = confirm("¿Confirmas registrar el pago de la comisión pendiente de " + cleanName + "? El saldo pendiente pasará a $0.00 sin borrar ventas.");
+    if (!okConfirm) return;
+
+    var payload = {
+      action: "liquidar_comision_vendedor",
+      tx_id: "LIQ_" + cleanName + "_" + Date.now(),
+      vendedor: cleanName,
+      autorizado_por: (el("vendedorSelect") && el("vendedorSelect").value) || "Gerente",
+      metodo_pago: "Efectivo Caja",
+      observaciones: "Liquidación desde FERREAcosta POS"
+    };
+
+    showToast("Registrando liquidación para " + cleanName + "...");
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (resJson) {
+        if (resJson && resJson.ok) {
+          if (resJson.commissions_summary) {
+            persistCommissionsCache(resJson.commissions_summary);
+          } else {
+            window.fetchCommissionsSummary(true);
+          }
+          showToast("Liquidado " + resJson.id_liquidacion + " (" + cleanName + "): " + fmtMoney(resJson.comision_pagada));
+        } else {
+          showToast((resJson && resJson.error) || "No se pudo liquidar la comisión", true);
+        }
+      })
+      .catch(function () {
+        showToast("Error de conexión al liquidar comisión", true);
+      });
+  };
+
+  function openAuthModal() {
+    var sel = el("authUserSelect");
+    var mainSel = el("vendedorSelect");
+    if (sel && mainSel) {
+      sel.innerHTML = mainSel.innerHTML;
+      sel.value = mainSel.value;
+    }
+    if (el("authPinInput")) {
+      el("authPinInput").value = "";
+    }
+    el("authModal").classList.add("open");
+    setTimeout(function () {
+      if (el("authPinInput")) el("authPinInput").focus();
+    }, 50);
+  }
+
+  function submitPinLogin() {
+    var selUser = (el("authUserSelect") && el("authUserSelect").value) || "";
+    var pinVal = ((el("authPinInput") && el("authPinInput").value) || "").trim();
+    if (!selUser || !pinVal) {
+      showToast("Selecciona el usuario e ingresa su PIN", true);
+      return;
+    }
+
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "verify_pin",
+        vendedor: selUser,
+        pin: pinVal
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) {
+          playBeep(false);
+          showToast((res && res.error) || "PIN inválido", true);
+          return;
+        }
+        if (el("vendedorSelect")) {
+          el("vendedorSelect").value = res.vendedor;
+          el("vendedorSelect").dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        currentSessionRole = res.rol === "Gerente" ? "Gerente" : "Vendedor";
+        verifiedPinUser = res.vendedor;
+        localStorage.setItem(ROLE_STORAGE_KEY, currentSessionRole);
+        localStorage.setItem(PIN_VERIFIED_KEY, verifiedPinUser);
+
+        el("authModal").classList.remove("open");
+        playBeep(true);
+        showToast("Sesión iniciada: " + res.vendedor + " (" + currentSessionRole + ")");
+        window.fetchCommissionsSummary(true);
+      })
+      .catch(function () {
+        showToast("No se pudo validar el PIN con el servidor", true);
+      });
+  }
+
+  if (el("btnOpenAuthModal")) el("btnOpenAuthModal").onclick = openAuthModal;
+  if (el("btnCloseAuthModal")) el("btnCloseAuthModal").onclick = function () { el("authModal").classList.remove("open"); };
+  if (el("btnConfirmPin")) el("btnConfirmPin").onclick = submitPinLogin;
+  if (el("authPinInput")) {
+    el("authPinInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitPinLogin();
+      }
+    });
+  }
+
+  if (el("btnOpenManagerModal")) {
+    el("btnOpenManagerModal").onclick = function () {
+      if (!isManager()) {
+        showToast("Valida tu PIN de Gerente primero", true);
+        openAuthModal();
+        return;
+      }
+      el("managerModal").classList.add("open");
+      renderManagerModalTable();
+      window.fetchCommissionsSummary(true);
+    };
+  }
+  if (el("btnCloseManagerModal")) {
+    el("btnCloseManagerModal").onclick = function () { el("managerModal").classList.remove("open"); };
+  }
+
+  if (el("vendedorSelect")) {
+    el("vendedorSelect").addEventListener("change", function () {
+      renderRoleAndCommissionUI();
+    });
+  }
+
+  if (typeof window.fetch === "function") {
+    var _origFetch = window.fetch;
+    window.fetch = function () {
+      var args = arguments;
+      return _origFetch.apply(this, args).then(function (resp) {
+        try {
+          var urlStr = args[0] ? String(args[0]) : "";
+          var initObj = args[1] || {};
+          if (urlStr.indexOf("APPS_SCRIPT_URL") !== -1 || (typeof APPS_SCRIPT_URL === "string" && urlStr.indexOf(APPS_SCRIPT_URL) === 0)) {
+            if (!initObj.method || String(initObj.method).toUpperCase() === "GET") {
+              resp.clone().json().then(function (d) {
+                if (d && d.commissions_summary) {
+                  persistCommissionsCache(d.commissions_summary);
+                }
+              }).catch(function () {});
+            } else if (initObj.body && String(initObj.body).indexOf("registrar_venta") !== -1) {
+              setTimeout(function () { window.fetchCommissionsSummary(true); }, 900);
+            }
+          }
+        } catch (_) {}
+        return resp;
+      });
+    };
+  }
+
+  renderRoleAndCommissionUI();
+  setTimeout(function () { window.fetchCommissionsSummary(true); }, 600);
+})();
+ </script>
  <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
