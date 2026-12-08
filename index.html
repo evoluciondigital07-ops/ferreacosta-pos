@@ -33,7 +33,7 @@
  * { box-sizing: border-box; }  
   
  html, body {  
-  width: 100%;  
+ width: 100%;  
  max-width: 100vw;  
  overflow-x: hidden;  
  margin: 0;  
@@ -46,6 +46,7 @@
  padding-left: env(safe-area-inset-left);  
  padding-right: env(safe-area-inset-right);  
  }  
+
  @keyframes faDestelloBoton {
   0% {
     box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.95), 0 0 10px rgba(255, 215, 0, 0.85);
@@ -59,11 +60,12 @@
     box-shadow: 0 0 0 0 rgba(255, 215, 0, 0), 0 0 0 rgba(255, 215, 0, 0);
     filter: brightness(1);
   }
-}
+ }
 
-.fa-destello-venta {
+ .fa-destello-venta {
   animation: faDestelloBoton 0.55s ease-out;
-} 
+ }
+
  .mono-num {  
  font-variant-numeric: tabular-nums;  
  }  
@@ -88,25 +90,26 @@
  .header-grid {  
  display: flex;  
  justify-content: space-between;  
- align-items: flex-start;  
+ align-items: center;  
  gap: 8px;  
  flex-wrap: wrap;  
  }  
   
  .header-left {  
  display: flex;  
- flex-direction: column;  
- align-items: flex-start;  
- gap: 5px;  
+ align-items: center;  
+ gap: 8px;  
+ flex-wrap: wrap;  
  min-width: 0;  
  flex: 1 1 auto;  
  }  
   
  .header-right {  
  display: flex;  
- flex-direction: column;  
- align-items: flex-end;  
- gap: 5px;  
+ align-items: center;  
+ justify-content: flex-end;  
+ gap: 6px;  
+ flex-wrap: wrap;  
  min-width: 0;  
  flex: 1 1 auto;  
  }  
@@ -117,14 +120,16 @@
  align-items: stretch;  
  }  
  .header-left, .header-right {  
- align-items: flex-start;  
+ align-items: center;  
+ justify-content: space-between;  
  width: 100%;  
  }  
  .header-right-badges {  
  justify-content: flex-start !important;  
  }  
  }
-  @media (max-width: 768px) {
+
+ @media (max-width: 768px) {
   header {
     position: relative;
     padding: 4px 8px !important;
@@ -132,7 +137,7 @@
   .header-inner {
     gap: 4px !important;
   }
-}
+ }
   
  .brand-title {  
  font-weight: 800;  
@@ -263,6 +268,7 @@
  font-size: 0.8rem;  
  flex-shrink: 0;  
  }  
+
  @media (max-width: 640px) {  
  .btn-select-prod {  
  min-width: 64px;  
@@ -270,11 +276,148 @@
  font-size: 0.84rem;  
  }  
  }  
+
  .btn-locked {  
  background: rgba(245, 158, 11, 0.2) !important;  
  border-color: var(--warn) !important;  
  color: #fde68a !important;  
  }  
+
+ /* Vistas independientes del POS */
+ .pos-view {
+ display: none;
+ width: 100%;
+ }
+
+ .pos-view.active {
+ display: block;
+ }
+
+ .hub-shell {
+ width: 100%;
+ max-width: 1120px;
+ margin: 0 auto;
+ padding: 12px 12px 28px 12px;
+ }
+
+ .hub-subbar {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ flex-wrap: wrap;
+ margin-bottom: 12px;
+ padding: 10px 12px;
+ border-radius: 12px;
+ background: var(--panel);
+ border: 1px solid var(--border);
+ }
+
+ .hub-stats-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 10px;
+ margin-bottom: 12px;
+ }
+
+ @media (max-width: 560px) {
+ .hub-stats-grid {
+ grid-template-columns: 1fr;
+ }
+ }
+
+ .hub-stat-card {
+ background: var(--panel);
+ border: 1px solid var(--border);
+ border-radius: 12px;
+ padding: 12px 14px;
+ }
+
+ .hub-stat-label {
+ display: block;
+ font-size: 0.74rem;
+ text-transform: uppercase;
+ letter-spacing: 0.04em;
+ color: var(--muted);
+ margin-bottom: 4px;
+ }
+
+ .hub-stat-value {
+ display: block;
+ font-size: 1.35rem;
+ font-weight: 800;
+ color: var(--text);
+ }
+
+ .hub-stat-value.is-commission {
+ color: #34d399;
+ }
+
+ .hub-modules-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 10px;
+ margin-bottom: 12px;
+ }
+
+ @media (min-width: 768px) {
+ .hub-modules-grid {
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ }
+ }
+
+ .hub-module-btn {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ justify-content: center;
+ gap: 4px;
+ min-height: 82px;
+ padding: 14px;
+ border-radius: 12px;
+ border: 1px solid var(--border);
+ background: var(--panel-2);
+ color: var(--text);
+ text-align: left;
+ }
+
+ .hub-module-btn.is-primary {
+ border-color: rgba(16, 185, 129, 0.55);
+ }
+
+ .hub-module-title {
+ font-size: 0.94rem;
+ font-weight: 800;
+ }
+
+ .hub-module-sub {
+ font-size: 0.74rem;
+ color: var(--muted);
+ }
+
+ .hub-section-box {
+ background: var(--panel);
+ border: 1px solid var(--border);
+ border-radius: 12px;
+ padding: 12px;
+ margin-bottom: 12px;
+ }
+
+ .hub-section-title {
+ font-size: 0.78rem;
+ font-weight: 700;
+ text-transform: uppercase;
+ letter-spacing: 0.04em;
+ color: var(--muted);
+ margin-bottom: 10px;
+ }
+
+ .hub-actions-wrap {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ align-items: center;
+ }
   
  .container {  
  width: 100%;  
@@ -555,7 +698,7 @@
  border-radius: 9px;  
  background: var(--panel-2);  
  border: 1px solid var(--border);  
- cursor: default;  
+ cursor: pointer;  
  user-select: none;  
  }  
   
@@ -887,7 +1030,7 @@
  }  
   
  @media print {  
- header, main.container, .modal-backdrop, .toast, .no-print {  
+ header, main.container, .pos-view, .modal-backdrop, .toast, .no-print {  
  display: none !important;  
  }  
  body {  
@@ -942,6 +1085,7 @@
  .rcpt-qr-code { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.06em; }  
  .rcpt-foot { text-align: center; font-size: 0.76rem; margin-top: 10px; }  
  }  
+
  @media (max-width: 768px) {
   body {
     font-size: 12.5px !important;
@@ -969,11 +1113,9 @@
     padding-bottom: 5px !important;
     min-height: 32px !important;
   }
-}
- .prod-item {
-  cursor: pointer;
-}
-@keyframes faDestelloBorde {
+ }
+
+ @keyframes faDestelloBorde {
   0% {
     border-color: #6ee7b7;
     box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.85), 0 0 14px rgba(52, 211, 153, 0.9);
@@ -986,9 +1128,9 @@
     border-color: #10b981;
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25), 0 0 12px rgba(16, 185, 129, 0.45);
   }
-}
+ }
 
-@keyframes faBrilloSuave {
+ @keyframes faBrilloSuave {
   0%, 100% {
     border-color: rgba(16, 185, 129, 0.85);
     box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28), 0 0 10px rgba(16, 185, 129, 0.35);
@@ -997,34 +1139,34 @@
     border-color: rgba(110, 231, 183, 0.95);
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 0 16px rgba(52, 211, 153, 0.55);
   }
-}
+ }
 
-.prod-item.fa-destello-borde {
+ .prod-item.fa-destello-borde {
   border-color: #10b981 !important;
   animation: faDestelloBorde 0.45s ease-out;
-}
+ }
 
-.prod-item.fa-seleccion-activa {
+ .prod-item.fa-seleccion-activa {
   border-color: rgba(16, 185, 129, 0.85) !important;
   box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28), 0 0 10px rgba(16, 185, 129, 0.35);
   animation: faBrilloSuave 2.4s ease-in-out infinite;
-}
+ }
 
-.prod-item.fa-destello-borde.fa-seleccion-activa {
+ .prod-item.fa-destello-borde.fa-seleccion-activa {
   animation: faDestelloBorde 0.45s ease-out, faBrilloSuave 2.4s ease-in-out 0.45s infinite;
-}
+ }
 
-/* === Estilo Cápsula Vidriada Neón (FERREACOSTA POS) === */
-.fa-btn-neon-blue,
-.fa-btn-neon-green,
-.fa-btn-neon-amber,
-.mode-btn {
+ /* === Estilo Cápsula Vidriada Neón (FERREACOSTA POS) === */
+ .fa-btn-neon-blue,
+ .fa-btn-neon-green,
+ .fa-btn-neon-amber,
+ .mode-btn {
   position: relative;
   border-radius: 999px !important;
   transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-}
+ }
 
-.mode-btn {
+ .mode-btn {
   border: 1.5px solid #2b3f66;
   background: linear-gradient(
     180deg,
@@ -1035,10 +1177,10 @@
   );
   color: #cbd5e1;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -3px 7px rgba(0, 0, 0, 0.75);
-}
+ }
 
-.fa-btn-neon-blue,
-.mode-btn.active-inv {
+ .fa-btn-neon-blue,
+ .mode-btn.active-inv {
   border: 2px solid #38bdf8 !important;
   background: linear-gradient(
     180deg,
@@ -1053,10 +1195,10 @@
     0 0 18px rgba(37, 99, 235, 0.65),
     inset 0 1px 2px rgba(255, 255, 255, 0.45),
     inset 0 -4px 9px rgba(0, 0, 0, 0.85) !important;
-}
+ }
 
-.fa-btn-neon-green,
-.mode-btn.active {
+ .fa-btn-neon-green,
+ .mode-btn.active {
   border: 2px solid #34d399 !important;
   background: linear-gradient(
     180deg,
@@ -1071,10 +1213,10 @@
     0 0 18px rgba(16, 185, 129, 0.58),
     inset 0 1px 2px rgba(255, 255, 255, 0.42),
     inset 0 -4px 9px rgba(0, 0, 0, 0.85) !important;
-}
+ }
 
-.fa-btn-neon-amber,
-.mode-btn.active-prof {
+ .fa-btn-neon-amber,
+ .mode-btn.active-prof {
   border: 2px solid #fbbf24 !important;
   background: linear-gradient(
     180deg,
@@ -1089,30 +1231,30 @@
     0 0 18px rgba(245, 158, 11, 0.55),
     inset 0 1px 2px rgba(255, 255, 255, 0.42),
     inset 0 -4px 9px rgba(0, 0, 0, 0.85) !important;
-}
+ }
 
-.fa-btn-neon-blue:hover:not(:disabled),
-.fa-btn-neon-green:hover:not(:disabled),
-.fa-btn-neon-amber:hover:not(:disabled),
-.mode-btn:hover:not(:disabled) {
+ .fa-btn-neon-blue:hover:not(:disabled),
+ .fa-btn-neon-green:hover:not(:disabled),
+ .fa-btn-neon-amber:hover:not(:disabled),
+ .mode-btn:hover:not(:disabled) {
   filter: brightness(1.12);
-}
+ }
 
-.fa-btn-neon-blue:active:not(:disabled),
-.fa-btn-neon-green:active:not(:disabled),
-.fa-btn-neon-amber:active:not(:disabled),
-.mode-btn:active:not(:disabled) {
+ .fa-btn-neon-blue:active:not(:disabled),
+ .fa-btn-neon-green:active:not(:disabled),
+ .fa-btn-neon-amber:active:not(:disabled),
+ .mode-btn:active:not(:disabled) {
   transform: scale(0.97);
-}
+ }
 
-  #labelsView {
+ #labelsView {
   display: none;
   padding: 14px;
   background: var(--bg);
   min-height: 100dvh;
   color: var(--text);
-}
-.lbl-toolbar {
+ }
+ .lbl-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1122,8 +1264,8 @@
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
-}
-.lbl-options-bar {
+ }
+ .lbl-options-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -1134,14 +1276,14 @@
   border-radius: 10px;
   border: 1px solid var(--border);
   font-size: 12px;
-}
-.lbl-options-bar label {
+ }
+ .lbl-options-bar label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-}
-.lbl-batch-box {
+ }
+ .lbl-batch-box {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 8px;
@@ -1150,12 +1292,12 @@
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
-}
-.lbl-preview-wrap {
+ }
+ .lbl-preview-wrap {
   overflow-x: auto;
   padding: 8px 0;
-}
-.lbl-a4-sheet {
+ }
+ .lbl-a4-sheet {
   width: 210mm;
   min-height: 297mm;
   background: #ffffff;
@@ -1167,8 +1309,8 @@
   justify-content: space-between;
   border: 1px solid #cbd5e1;
   color: #000000;
-}
-.lbl-sheet-header {
+ }
+ .lbl-sheet-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -1178,17 +1320,17 @@
   padding-bottom: 2mm;
   border-bottom: 0.5px solid #cbd5e1;
   margin-bottom: 1.5mm;
-}
-.lbl-sheet-grid {
+ }
+ .lbl-sheet-grid {
   flex: 1;
   display: grid;
   gap: 0;
-}
-.lbl-grid-30 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(10, 1fr); }
-.lbl-grid-21 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(7, 1fr); }
-.lbl-grid-12 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
+ }
+ .lbl-grid-30 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(10, 1fr); }
+ .lbl-grid-21 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(7, 1fr); }
+ .lbl-grid-12 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
 
-.lbl-sticker {
+ .lbl-sticker {
   border: 1px dashed #cbd5e1;
   padding: 1.2mm 2mm;
   display: flex;
@@ -1198,33 +1340,33 @@
   overflow: hidden;
   background: #ffffff;
   color: #000000;
-}
-.lbl-a4-sheet.no-guides .lbl-sticker {
+ }
+ .lbl-a4-sheet.no-guides .lbl-sticker {
   border-color: transparent;
-}
-.lbl-top-row {
+ }
+ .lbl-top-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   width: 100%;
   gap: 4px;
   min-height: 10px;
-}
-.lbl-brand {
+ }
+ .lbl-brand {
   font-size: 6.8px;
   font-weight: 800;
   letter-spacing: 0.4px;
   text-transform: uppercase;
   color: #000000;
-}
-.lbl-price {
+ }
+ .lbl-price {
   font-size: 9px;
   font-weight: 900;
   color: #000000;
   white-space: nowrap;
   margin-left: auto;
-}
-.lbl-title {
+ }
+ .lbl-title {
   font-size: 7.6px;
   font-weight: 700;
   line-height: 1.1;
@@ -1234,8 +1376,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   margin: 0.5px 0;
-}
-.lbl-barcode-box {
+ }
+ .lbl-barcode-box {
   width: 100%;
   flex: 1;
   min-height: 22px;
@@ -1243,14 +1385,14 @@
   justify-content: center;
   align-items: center;
   background: #ffffff;
-}
-.lbl-barcode-box svg {
+ }
+ .lbl-barcode-box svg {
   width: 100%;
   height: 100%;
   max-height: 46px;
   display: block;
-}
-.lbl-code-center {
+ }
+ .lbl-code-center {
   text-align: center;
   font-size: 7.8px;
   font-weight: 800;
@@ -1260,8 +1402,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.lbl-sheet-footer {
+ }
+ .lbl-sheet-footer {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -1270,13 +1412,14 @@
   padding-top: 1.5mm;
   border-top: 0.5px solid #cbd5e1;
   margin-top: 1.5mm;
-}
-@media print {
+ }
+ @media print {
   body:not(.printing-labels) #labelsView {
     display: none !important;
   }
   body.printing-labels header,
   body.printing-labels main.container,
+  body.printing-labels .pos-view,
   body.printing-labels #printReceiptArea,
   body.printing-labels .modal-backdrop,
   body.printing-labels .toast,
@@ -1315,12 +1458,13 @@
     page-break-after: auto;
     break-after: auto;
   }
-}
-  .btn-exact-neon,
-button[onclick*="exact" i],
-button[onclick*="Exact" i],
-button[id*="exact" i],
-button[id*="Exact" i] {
+ }
+
+ .btn-exact-neon,
+ button[onclick*="exact" i],
+ button[onclick*="Exact" i],
+ button[id*="exact" i],
+ button[id*="Exact" i] {
   border-radius: 999px !important;
   background: linear-gradient(
     180deg,
@@ -1341,13 +1485,13 @@ button[id*="Exact" i] {
   padding: 9px 20px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
+ }
 
-.btn-exact-neon:hover,
-button[onclick*="exact" i]:hover,
-button[onclick*="Exact" i]:hover,
-button[id*="exact" i]:hover,
-button[id*="Exact" i]:hover {
+ .btn-exact-neon:hover,
+ button[onclick*="exact" i]:hover,
+ button[onclick*="Exact" i]:hover,
+ button[id*="exact" i]:hover,
+ button[id*="Exact" i]:hover {
   border-color: #7dd3fc !important;
   box-shadow:
     0 0 12px rgba(125, 211, 252, 0.95),
@@ -1355,22 +1499,24 @@ button[id*="Exact" i]:hover {
     inset 0 1px 2px rgba(255, 255, 255, 0.6),
     inset 0 -3px 8px rgba(0, 0, 0, 0.85) !important;
   transform: translateY(-1px);
-}
+ }
 
-.btn-exact-neon:active,
-button[onclick*="exact" i]:active,
-button[onclick*="Exact" i]:active,
-button[id*="exact" i]:active,
-button[id*="Exact" i]:active {
+ .btn-exact-neon:active,
+ button[onclick*="exact" i]:active,
+ button[onclick*="Exact" i]:active,
+ button[id*="exact" i]:active,
+ button[id*="Exact" i]:active {
   transform: scale(0.98);
-}
-  /* Ocultar botón OK junto a la cantidad en el ticket */
-.cart-item button[onclick*="ok" i],
-.cart-item button[onclick*="qty" i][title*="ok" i],
-.cart-item .btn-ok,
-.cart-qty-ok {
+ }
+
+ /* Ocultar botón OK junto a la cantidad en el ticket */
+ .cart-item button[onclick*="ok" i],
+ .cart-item button[onclick*="qty" i][title*="ok" i],
+ .cart-item .btn-ok,
+ .cart-qty-ok {
   display: none !important;
-}
+ }
+
  @media (max-width: 768px) {
   main.container {
     min-height: auto !important;
@@ -1392,10 +1538,10 @@ button[id*="Exact" i]:active {
   .right-col > #ticketCard {
     margin-top: 0 !important;
   }
-}
+ }
  
-/* === Roles, Marcador Personal y Panel Gerencial === */
-.role-commission-pill {
+ /* === Roles, Marcador Personal y Panel Gerencial === */
+ .role-commission-pill {
   font-size: 0.72rem;
   font-weight: 700;
   padding: 4px 10px;
@@ -1406,47 +1552,46 @@ button[id*="Exact" i]:active {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.role-commission-pill.is-manager {
+ }
+ .role-commission-pill.is-manager {
   border-color: rgba(16, 185, 129, 0.55);
   background: rgba(16, 185, 129, 0.15);
   color: #a7f3d0;
-}
-.mgr-modal-card {
+ }
+ .mgr-modal-card {
   max-width: 680px !important;
   max-height: 88dvh;
   overflow-y: auto;
-}
-.mgr-kpi-grid {
+ }
+ .mgr-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
-}
-@media (max-width: 520px) {
+ }
+ @media (max-width: 520px) {
   .mgr-kpi-grid { grid-template-columns: 1fr; }
-}
-.mgr-kpi-box {
+ }
+ .mgr-kpi-box {
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
-}
-.mgr-kpi-box small { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
-.mgr-kpi-box strong { display: block; font-size: 1.2rem; color: #34d399; margin-top: 2px; }
-.mgr-table {
+ }
+ .mgr-kpi-box small { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+ .mgr-kpi-box strong { display: block; font-size: 1.2rem; color: #34d399; margin-top: 2px; }
+ .mgr-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.82rem;
-}
-.mgr-table th, .mgr-table td {
+ }
+ .mgr-table th, .mgr-table td {
   padding: 8px 6px;
   border-bottom: 1px solid var(--border);
   text-align: left;
-}
-.mgr-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
-.mgr-table td.num, .mgr-table th.num { text-align: right; }
-
+ }
+ .mgr-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+ .mgr-table td.num, .mgr-table th.num { text-align: right; }
  </style>  
 </head>  
 <body>  
@@ -1455,24 +1600,18 @@ button[id*="Exact" i]:active {
  <div class="header-grid">  
  <div class="header-left">  
  <div class="brand-title">FERREACOSTA <span class="tag">POS</span></div>  
- <div id="liveClock" class="live-clock mono-num">--/--/---- • --:--:--</div>  
- <button type="button" id="btnToggleTopPanel" class="btn-sm">▼ Caja / Vendedor / Sync</button>  
+ <div id="docNumberBadge" class="doc-pill mono-num">Comprobante: V-000001</div>  
+ <span id="connBadge" class="badge">Modo Local</span>  
  </div>  
   
  <div class="header-right">  
- <div id="docNumberBadge" class="doc-pill mono-num">Comprobante: V-000001</div>  
- <div class="header-right-badges">  
- <span id="connBadge" class="badge">Modo Local</span>  
- <label class="badge" style="cursor:pointer;">  
- <input type="checkbox" id="soundToggle" checked style="margin-right:2px;" /> Sonido  
- </label>  
- <button type="button" id="btnFullscreen" class="btn-sm">⛶ Pantalla</button>  
- <button type="button" id="btnLockScreen" class="btn-sm" title="Bloquear salida de pantalla completa">🔓 Bloquear</button>  
- <button type="button" id="btnOpenLabels" class="btn-sm" onclick="openLabelsView()">🏷️ Etiquetas A4</button>
- <span id="sellerCommissionPill" class="role-commission-pill mono-num">👤 Vendedor · Vendido: $0.00 | Com: $0.00</span>
- <button type="button" id="btnOpenAuthModal" class="btn-sm">🔐 PIN / Rol</button>
- <button type="button" id="btnOpenManagerModal" class="btn-info btn-sm" style="display:none;">📊 Panel Gerencial</button>
- </div>  
+ <button type="button" id="btnGoMainMenuView" class="btn-info btn-sm">☰ Menú Principal</button>  
+ <button type="button" id="btnGoFacturacionView" class="btn-green btn-sm" style="display:none;">← Facturación</button>  
+ <button type="button" id="btnHeaderSwitchUser" class="btn-sm">🔄 Cambiar usuario</button>  
+ <button type="button" id="btnToggleTopPanel" class="btn-sm" style="display:none;">▼ Caja / Vendedor / Sync</button>  
+ <span id="sellerCommissionPill" class="role-commission-pill mono-num" style="display:none;">👤 Vendedor · Vendido: $0.00 | Com: $0.00</span>  
+ <button type="button" id="btnOpenAuthModal" class="btn-sm" style="display:none;">🔐 PIN / Rol</button>  
+ <button type="button" id="btnOpenManagerModal" class="btn-info btn-sm" style="display:none;">📊 Panel Gerencial</button>  
  </div>  
  </div>  
   
@@ -1494,7 +1633,9 @@ button[id*="Exact" i]:active {
  </div>  
  </div>  
  </header>  
-  
+
+ <!-- VISTA 1: FACTURACIÓN (Pantalla principal al ingresar) -->
+ <section id="view-facturacion" class="pos-view active" aria-label="Facturación">
  <main class="container">  
  <section class="left-col">  
  <div class="card">  
@@ -1506,12 +1647,12 @@ button[id*="Exact" i]:active {
   
  <div class="scan-row">
   <input id="scanInput" type="text" placeholder="🔍 Escanea código de barras, QR de proforma (P-...) o escribe..." autocomplete="off" />
-</div>
+ </div>
 
-<div class="scan-actions" style="align-items:stretch;">
+ <div class="scan-actions" style="align-items:stretch;">
   <button type="button" id="btnCamera" class="btn-info fa-btn-neon-blue">📷🔳 Cámara Barras / QR</button>
   <button type="button" id="btnAddScan" class="btn-green fa-btn-neon-green">Agregar</button>
-</div>  
+ </div>  
   
  <div id="scannerBox">  
  <div class="scanner-top-hud">  
@@ -1682,6 +1823,136 @@ button[id*="Exact" i]:active {
  </div>  
  </section>  
  </main>  
+ </section>
+
+ <!-- VISTA 2: MENÚ PRINCIPAL (Hub de ventas, comisiones, módulos y operación) -->
+ <section id="view-menu-principal" class="pos-view" aria-label="Menú Principal">
+ <div class="hub-shell">
+ <div class="hub-subbar">
+ <div>
+ <strong>Menú Principal</strong>
+ <span id="hubLiveClock" class="live-clock mono-num" style="margin-left:8px;">--/--/---- • --:--:--</span>
+ </div>
+ <button type="button" class="btn-green btn-sm" onclick="window.irAModuloPos && window.irAModuloPos('venta')">
+ ← Ir a Facturación
+ </button>
+ </div>
+
+ <div class="hub-stats-grid mono-num">
+ <div class="hub-stat-card">
+ <span class="hub-stat-label">Total Venta Generada</span>
+ <strong id="hubTotalVentaGenerada" class="hub-stat-value">$0.00</strong>
+ </div>
+ <div class="hub-stat-card">
+ <span class="hub-stat-label">Comisión</span>
+ <strong id="hubComisionGenerada" class="hub-stat-value is-commission">$0.00</strong>
+ </div>
+ </div>
+
+ <div class="hub-section-box">
+ <div class="hub-section-title">Módulos Operativos</div>
+ <div class="hub-modules-grid">
+ <button type="button" class="hub-module-btn is-primary" onclick="window.irAModuloPos && window.irAModuloPos('venta')">
+ <span class="hub-module-title">🛒 Facturación</span>
+ <span class="hub-module-sub">Venta rápida, escaneo y cobro</span>
+ </button>
+ <button type="button" class="hub-module-btn" onclick="window.irAModuloPos && window.irAModuloPos('proforma')">
+ <span class="hub-module-title">📄 Proformas</span>
+ <span class="hub-module-sub">Cotizaciones y códigos P-...</span>
+ </button>
+ <button type="button" class="hub-module-btn" onclick="window.irAModuloPos && window.irAModuloPos('inventario')">
+ <span class="hub-module-title">📦 Inventario</span>
+ <span class="hub-module-sub">Conteo físico y etiquetas A4</span>
+ </button>
+ <button type="button" class="hub-module-btn" onclick="window.irAModuloPos && window.irAModuloPos('ventas')">
+ <span class="hub-module-title">🧾 Ventas</span>
+ <span class="hub-module-sub">Comprobantes y consulta rápida</span>
+ </button>
+ </div>
+ </div>
+
+ <div class="hub-section-box">
+ <div class="hub-section-title">Sesión, Rol y Comisiones</div>
+ <div id="hubSessionMount" class="hub-actions-wrap"></div>
+ </div>
+
+ <div class="hub-section-box">
+ <div class="hub-section-title">Caja, Sincronización y Pantalla</div>
+ <div id="hubOperationMount" class="hub-actions-wrap"></div>
+ </div>
+ </div>
+ </section>
+
+ <!-- VISTA 3: PROFORMAS -->
+ <section id="view-proformas" class="pos-view" aria-label="Proformas">
+ <div class="hub-shell">
+ <div class="hub-subbar">
+ <strong>📄 Módulo de Proformas</strong>
+ <div class="hub-actions-wrap">
+ <button type="button" class="btn-secondary btn-sm" onclick="window.showPosView && window.showPosView('view-menu-principal', true)">☰ Menú Principal</button>
+ <button type="button" class="btn-green btn-sm" onclick="window.irAModuloPos && window.irAModuloPos('venta')">← Facturación</button>
+ </div>
+ </div>
+ <div class="hub-section-box">
+ <p class="prod-meta" style="margin-top:0;">
+ Para emitir una nueva proforma <strong>P-...</strong> o cargar una proforma existente por código/QR para facturarla, abre la pantalla de Facturación.
+ </p>
+ <div class="hub-actions-wrap">
+ <button type="button" class="btn-warn btn-sm" onclick="window.irAModuloPos && window.irAModuloPos('proforma')">Ir a Facturación en Modo Proforma</button>
+ <button type="button" class="btn-green btn-sm" onclick="window.irAModuloPos && window.irAModuloPos('venta')">Ir a Facturación en Modo Venta</button>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- VISTA 4: INVENTARIO -->
+ <section id="view-inventario" class="pos-view" aria-label="Inventario">
+ <div class="hub-shell">
+ <div class="hub-subbar">
+ <strong>📦 Módulo de Inventario y Etiquetas</strong>
+ <div class="hub-actions-wrap">
+ <button type="button" class="btn-secondary btn-sm" onclick="window.showPosView && window.showPosView('view-menu-principal', true)">☰ Menú Principal</button>
+ <button type="button" class="btn-green btn-sm" onclick="window.irAModuloPos && window.irAModuloPos('venta')">← Facturación</button>
+ </div>
+ </div>
+ <div id="hubInventoryMount"></div>
+ <div class="hub-section-box">
+ <div class="hub-section-title">Etiquetas e Impresión A4</div>
+ <button type="button" class="btn-info btn-sm" onclick="openLabelsView()">🏷️ Abrir Diseñador de Etiquetas A4</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- VISTA 5: VENTAS -->
+ <section id="view-ventas" class="pos-view" aria-label="Ventas">
+ <div class="hub-shell">
+ <div class="hub-subbar">
+ <strong>🧾 Módulo de Ventas y Comprobantes</strong>
+ <div class="hub-actions-wrap">
+ <button type="button" class="btn-secondary btn-sm" onclick="window.showPosView && window.showPosView('view-menu-principal', true)">☰ Menú Principal</button>
+ <button type="button" class="btn-green btn-sm" onclick="window.irAModuloPos && window.irAModuloPos('venta')">← Facturación</button>
+ </div>
+ </div>
+ <div class="hub-section-box">
+ <div class="hub-section-title">Resumen de Ventas y Comisiones</div>
+ <div class="hub-stats-grid mono-num" style="margin-bottom:8px;">
+ <div class="hub-stat-card">
+ <span class="hub-stat-label">Total Venta Generada</span>
+ <strong id="ventasViewTotalVenta" class="hub-stat-value">$0.00</strong>
+ </div>
+ <div class="hub-stat-card">
+ <span class="hub-stat-label">Comisión</span>
+ <strong id="ventasViewComision" class="hub-stat-value is-commission">$0.00</strong>
+ </div>
+ </div>
+ <div class="hub-actions-wrap">
+ <button type="button" class="btn-green btn-sm" onclick="window.irAModuloPos && window.irAModuloPos('venta')">Ir a Facturación para Nueva Venta</button>
+ <button type="button" class="btn-sm" onclick="syncCatalog(false)">🔄 Sincronizar Datos</button>
+ </div>
+ </div>
+ </div>
+ </section>
+
  <section id="labelsView">
   <div class="lbl-toolbar">
     <button type="button" onclick="closeLabelsView()">← Volver al POS</button>
@@ -1725,7 +1996,8 @@ button[id*="Exact" i]:active {
   <div class="lbl-preview-wrap">
     <div id="lblSheetsContainer"></div>
   </div>
-</section>
+ </section>
+
  <div id="vendorModal" class="modal-backdrop">  
  <div class="modal">  
  <div class="card-title" style="margin-bottom:8px;">  
@@ -1740,7 +2012,6 @@ button[id*="Exact" i]:active {
  </div>  
  </div>  
   
- 
  <div id="authModal" class="modal-backdrop">
   <div class="modal">
    <div class="card-title" style="margin-bottom:8px;">
@@ -1804,10 +2075,10 @@ button[id*="Exact" i]:active {
   
  var DEFAULT_VENDORS = ["Vendedor 1", "Vendedor 2", "Vendedor 3"];  
  var SAMPLE_CATALOG = [  
- { sku: "FER-001", nombre: "Disco de corte metal 4-1/2\"", precio: 1.50, unidad: "und", stock: 25 },  
+ { sku: "FER-001", nombre: "Disco de corte metal 4-1/2"", precio: 1.50, unidad: "und", stock: 25 },  
  { sku: "FER-002", nombre: "Cable flexible #14 AWG negro", precio: 0.65, unidad: "m", stock: 120 },  
- { sku: "FER-003", nombre: "Cinta aislante negra 3/4\"", precio: 1.10, unidad: "und", stock: 0 },  
- { sku: "FER-004", nombre: "Tornillo drywall 6x1\" caja x100", precio: 2.80, unidad: "cja", stock: 14 },  
+ { sku: "FER-003", nombre: "Cinta aislante negra 3/4"", precio: 1.10, unidad: "und", stock: 0 },  
+ { sku: "FER-004", nombre: "Tornillo drywall 6x1" caja x100", precio: 2.80, unidad: "cja", stock: 14 },  
  { sku: "FER-005", nombre: "Silicona transparente 42.5ml", precio: 1.50, unidad: "und", stock: 8 },  
  { sku: "FER-006", nombre: "Interruptor sencillo 3V blanco", precio: 2.75, unidad: "und", stock: 6 }  
  ];  
@@ -1886,8 +2157,6 @@ button[id*="Exact" i]:active {
  }  
  }  
   
- // Mantiene el foco en scanInput tras un escaneo (incluso en celular con inputmode="none" para no abrir teclado),  
- // pero NO fuerza foco al tocar botones/listas externos en dispositivos táctiles.  
  function focusScanInput(forceOnTouch, keepUsbSilent) {  
  if (isCameraActive()) return;  
  var scanEl = el("scanInput");  
@@ -1975,7 +2244,7 @@ button[id*="Exact" i]:active {
         persistPendingQueue();
       });
   });
-}  
+ }  
   
  function indexCodeKeysForProduct(rawVal, prodObj) {
   if (rawVal === undefined || rawVal === null) return;
@@ -1990,7 +2259,6 @@ button[id*="Exact" i]:active {
       if (!catalogBySku[digitsOnly]) {
         catalogBySku[digitsOnly] = prodObj;
       }
-      // Si es GTIN-14 que empieza con "1", indexa también la variante de 13 dígitos sin el "1"
       if (digitsOnly.length === 14 && digitsOnly.charAt(0) === "1") {
         var withoutLeadingOne = digitsOnly.slice(1);
         if (!catalogBySku[withoutLeadingOne]) {
@@ -1999,7 +2267,8 @@ button[id*="Exact" i]:active {
       }
     }
   }
-}
+ }
+
  function rebuildCatalogIndex() {  
  catalogBySku = {};  
  for (var i = 0; i < catalog.length; i++) {  
@@ -2007,7 +2276,7 @@ button[id*="Exact" i]:active {
  if (!prod) continue;
  if (prod.sku) {
   indexCodeKeysForProduct(prod.sku, prod);
-}  
+ }  
  indexCodeKeysForProduct(prod.codigosAlternos, prod);
  indexCodeKeysForProduct(prod.codigos_alternos, prod);
  indexCodeKeysForProduct(prod.Codigos_Alternos, prod);
@@ -2052,7 +2321,7 @@ button[id*="Exact" i]:active {
   if (showReassigned) {
     showToast("Número ajustado a " + clean + " para evitar duplicados");
   }
-}  
+ }  
   
  function showToast(msg, isErr) {  
  var t = el("toast");  
@@ -2096,7 +2365,7 @@ button[id*="Exact" i]:active {
       triggerTone();
     }
   } catch (_) {}
-}  
+ }  
   
  function warnOutOfStock(msg) {  
  playBeep(false);  
@@ -2165,10 +2434,9 @@ button[id*="Exact" i]:active {
  }  
   
  function updateLiveClock() {  
- var clockEl = el("liveClock");  
- if (clockEl) {  
- clockEl.textContent = formatDateTimeEs(new Date());  
- }  
+ var txt = formatDateTimeEs(new Date());
+ var hubClock = el("hubLiveClock");
+ if (hubClock) hubClock.textContent = txt;
  }  
   
  function formatDenomBreakdown() {  
@@ -2744,7 +3012,7 @@ button[id*="Exact" i]:active {
  var blockOk = isEmpty && mode !== "INVENTARIO";  
  var unitDisp = formatUnitLabel(p.unidad);  
  var stockText = stk !== null 
-  ? (isEmpty ? "SIN STOCK (0.00 " + unitDisp + ")" : "Stock: " + Number(stk).toFixed(2) + " " + unitDisp) 
+ ? (isEmpty ? "SIN STOCK (0.00 " + unitDisp + ")" : "Stock: " + Number(stk).toFixed(2) + " " + unitDisp) 
  : unitDisp;  
   
  var div = document.createElement("div");  
@@ -2832,7 +3100,7 @@ button[id*="Exact" i]:active {
  function extractProformaCode(rawStr) {  
  var str = String(rawStr || "").trim().toUpperCase();  
  if (!str) return "";  
- var match = str.match(/\bP-\d{3,}\b/);  
+ var match = str.match(/ P-\d{3,} /);  
  return match ? match[0] : str;  
  }  
   
@@ -2936,11 +3204,11 @@ button[id*="Exact" i]:active {
   
  var now = Date.now();  
  var normCode = code.toLowerCase();  
-if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
+ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
   if (el("scanInput")) el("scanInput").value = "";
   focusScanInput(false, true);
   return false;
-} 
+ } 
   
  var isNumericBarcode = /^[0-9]{6,14}$/.test(code);  
  var match = catalogBySku[normCode] || null;  
@@ -3223,7 +3491,7 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     .finally(function () {
       el("btnSync").textContent = "Sincronizar";
     });
-}  
+ }  
   
  window.buildQrUrl = function (codeText) {  
  var clean = String(codeText || "").trim() || "PROFORMA";  
@@ -3551,6 +3819,9 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
  persistProformas();  
  }  
  }  
+ if (typeof window.fetchCommissionsSummary === "function") {
+ setTimeout(function () { window.fetchCommissionsSummary(true); }, 600);
+ }  
  })  
  .catch(function () {  
  enqueuePendingPayload(payload);  
@@ -3638,7 +3909,8 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
  var fmt = "";  
  for (var i = 0; i < codes.length; i++) {  
  if (codes[i] && codes[i].rawValue) {  
- rawVal = String(codes[i].rawValue).replace(/[\r\n]+/g, " ").trim();  
+ rawVal = String(codes[i].rawValue).replace(/[
+]+/g, " ").trim();  
  fmt = String(codes[i].format || "");  
  if (rawVal) break;  
  }  
@@ -3664,7 +3936,8 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
  el("scannerStatus").textContent = "Escáner activo con ZXing (QR y barras)...";  
  zxingReader.decodeFromVideoDevice(null, "scannerVideo", function (result) {  
  if (result && result.getText()) {  
- var zCode = String(result.getText() || "").replace(/[\r\n]+/g, " ").trim();  
+ var zCode = String(result.getText() || "").replace(/[
+]+/g, " ").trim();  
  var fmtObj = typeof result.getBarcodeFormat === "function" ? result.getBarcodeFormat() : null;  
  var zFmt = fmtObj === ZXing.BarcodeFormat.QR_CODE ? "qr_code" : "";  
  if (shouldSkipDuplicate(zCode)) return;  
@@ -3765,9 +4038,6 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
  showToast("Pantalla bloqueada: toca para mantener pantalla completa", true);  
  }  
  });  
-  
- el("btnFullscreen").onclick = toggleFullscreenMode;  
- el("btnLockScreen").onclick = toggleScreenLock;  
   
  el("btnToggleTopPanel").onclick = function () {  
  var open = el("topCollapsible").classList.toggle("open");  
@@ -4064,7 +4334,8 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
  } else {  
  initPosApp();  
  }
-  (function () {
+
+ (function () {
   const STORAGE_KEY_VENDEDOR = 'ferreacosta_pos_vendedor_actual';
   let aplicandoGuardado = false;
 
@@ -4078,9 +4349,7 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     if (valor) {
       try {
         localStorage.setItem(STORAGE_KEY_VENDEDOR, valor);
-      } catch (e) {
-        // Ignorar si el navegador bloquea almacenamiento local
-      }
+      } catch (e) {}
     }
   }
 
@@ -4096,12 +4365,10 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     }
     if (!guardado) return;
 
-    // 1. Buscar coincidencia exacta por value
     let opcionEncontrada = Array.from(selectEl.options).find(
       opt => String(opt.value || '').trim() === guardado
     );
 
-    // 2. Si no hubo match por value, buscar por texto visible
     if (!opcionEncontrada) {
       opcionEncontrada = Array.from(selectEl.options).find(
         opt => String(opt.text || '').trim() === guardado
@@ -4157,7 +4424,8 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     setTimeout(restaurarVendedorGuardado, 300);
     setTimeout(restaurarVendedorGuardado, 1200);
   }
-})();
+ })();
+
  (function () {
   var ultimoSkuSeleccionado = "";
 
@@ -4247,7 +4515,8 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
     });
     obs.observe(listContainer, { childList: true, subtree: true });
   }
- if (typeof findCatalogItemBySku === "function") {
+
+  if (typeof findCatalogItemBySku === "function") {
     var _origFindBySku = findCatalogItemBySku;
     findCatalogItemBySku = function (skuCode) {
       var found = _origFindBySku.apply(this, arguments);
@@ -4270,7 +4539,8 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
       );
     };
   }
- var btnGenerarVenta = document.getElementById("btnGenerateSale");
+
+  var btnGenerarVenta = document.getElementById("btnGenerateSale");
   if (btnGenerarVenta) {
     btnGenerarVenta.addEventListener("click", function () {
       btnGenerarVenta.classList.remove("fa-destello-venta");
@@ -4281,7 +4551,8 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
       }, 600);
     });
   }
-})();
+ })();
+
  var CODE128B_PATTERNS = [
   "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
   "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
@@ -4294,20 +4565,20 @@ if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
   "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
   "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
   "114131","311141","411131","211412","211214","211232","2331112"
-];
-var CODE128B_START = 104;
-var CODE128B_STOP = 106;
-var lblSelectedItems = [];
+ ];
+ var CODE128B_START = 104;
+ var CODE128B_STOP = 106;
+ var lblSelectedItems = [];
 
-function escapeLabelHtml(str) {
+ function escapeLabelHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
+ }
 
-function getPosCatalogItems() {
+ function getPosCatalogItems() {
   if (!Array.isArray(catalog) || !catalog.length) return [];
   return catalog.map(function (row, idx) {
     var altCode = (row && (row.codigosAlternos || row.codigos_alternos || row.codigo_barras || row.barras)) || "";
@@ -4319,12 +4590,13 @@ function getPosCatalogItems() {
       price: Number(unitPrice) || 0
     };
   });
-}
+ }
 
-function encodeCode128BSvg(rawText, widthPx, heightPx) {
+ function encodeCode128BSvg(rawText, widthPx, heightPx) {
   var wPx = widthPx || 220;
   var hPx = heightPx || 38;
-  var text = String(rawText || "").replace(/[\r\n]+/g, "").trim() || "FERREACOSTA";
+  var text = String(rawText || "").replace(/[
+]+/g, "").trim() || "FERREACOSTA";
   var checksum = CODE128B_START;
   var codes = [CODE128B_START];
 
@@ -4365,36 +4637,38 @@ function encodeCode128BSvg(rawText, widthPx, heightPx) {
       rectsSvg +
     '</svg>'
   );
-}
+ }
 
-window.openLabelsView = function () {
+ window.openLabelsView = function () {
   if (typeof stopCameraScanner === "function") {
     try { stopCameraScanner(true); } catch (_) {}
   }
   if (typeof blurActiveKeyboard === "function") blurActiveKeyboard();
   document.body.classList.remove("printing-labels");
-  var mainEl = document.querySelector("main.container");
   var headerEl = document.querySelector("header");
-  if (mainEl) mainEl.style.display = "none";
   if (headerEl) headerEl.style.display = "none";
+  document.querySelectorAll(".pos-view").forEach(function (v) {
+    v.style.display = "none";
+  });
   var viewEl = el("labelsView");
   if (viewEl) viewEl.style.display = "block";
   renderLabelsProductList();
   renderLabelsPreview();
-};
+ };
 
-window.closeLabelsView = function () {
+ window.closeLabelsView = function () {
   document.body.classList.remove("printing-labels");
   var viewEl = el("labelsView");
   if (viewEl) viewEl.style.display = "none";
-  var mainEl = document.querySelector("main.container");
   var headerEl = document.querySelector("header");
-  if (mainEl) mainEl.style.display = "";
   if (headerEl) headerEl.style.display = "";
+  if (typeof window.showPosView === "function") {
+    window.showPosView("view-menu-principal", true);
+  }
   if (typeof focusScanInput === "function") focusScanInput();
-};
+ };
 
-window.renderLabelsProductList = function () {
+ window.renderLabelsProductList = function () {
   var container = el("lblProductSelector");
   if (!container) return;
   var term = ((el("lblSearchInput") && el("lblSearchInput").value) || "").toLowerCase().trim();
@@ -4419,13 +4693,13 @@ window.renderLabelsProductList = function () {
           '<div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeLabelHtml(it.name) + '</div>' +
           '<div style="font-size:11px;color:var(--muted);">SKU: ' + escapeLabelHtml(it.sku) + ' · $' + it.price.toFixed(2) + '</div>' +
         '</div>' +
-        '<button type="button" class="btn-green btn-sm" onclick=\'addLabelToSheet(' + JSON.stringify(it.sku) + ', ' + JSON.stringify(it.name) + ', ' + it.price + ')\'>+1</button>' +
+        '<button type="button" class="btn-green btn-sm" onclick='addLabelToSheet(' + JSON.stringify(it.sku) + ', ' + JSON.stringify(it.name) + ', ' + it.price + ')'>+1</button>' +
       '</div>'
     );
   }).join("");
-};
+ };
 
-window.addLabelToSheet = function (sku, name, price, copies) {
+ window.addLabelToSheet = function (sku, name, price, copies) {
   lblSelectedItems.push({
     sku: String(sku || "FER-001").trim(),
     name: String(name || "Producto").trim(),
@@ -4433,9 +4707,9 @@ window.addLabelToSheet = function (sku, name, price, copies) {
     copies: Math.max(1, Number(copies) || 1)
   });
   renderLabelsPreview();
-};
+ };
 
-window.addBatchLabelFromInputs = function () {
+ window.addBatchLabelFromInputs = function () {
   var codeEl = el("lblBatchCode");
   var nameEl = el("lblBatchName");
   var priceEl = el("lblBatchPrice");
@@ -4447,23 +4721,23 @@ window.addBatchLabelFromInputs = function () {
   var copies = Math.max(1, parseInt((qtyEl && qtyEl.value) || "1", 10) || 1);
 
   addLabelToSheet(sku, name, price, copies);
-};
+ };
 
-window.addCustomLabelItem = function () {
+ window.addCustomLabelItem = function () {
   var name = prompt("Nombre del producto / presentación:");
   if (!name) return;
   var sku = prompt("Código interno (Code 128):", "FA-0001") || "FA-0001";
   var priceInput = prompt("PVP ($):", "0.00");
   var copiesInput = prompt("Cantidad en hoja:", "1");
   addLabelToSheet(sku, name, parseFloat(String(priceInput || "0").replace(",", ".")) || 0, parseInt(copiesInput, 10) || 1);
-};
+ };
 
-window.clearLabelsSelection = function () {
+ window.clearLabelsSelection = function () {
   lblSelectedItems = [];
   renderLabelsPreview();
-};
+ };
 
-window.renderLabelsPreview = function () {
+ window.renderLabelsPreview = function () {
   var format = Number((el("lblFormatSelect") && el("lblFormatSelect").value) || 12);
   var showBrand = !el("lblShowBrand") || el("lblShowBrand").checked;
   var showPrice = !el("lblShowPrice") || el("lblShowPrice").checked;
@@ -4540,9 +4814,9 @@ window.renderLabelsPreview = function () {
       '</div>'
     );
   }).join("");
-};
+ };
 
-window.printLabelsA4 = function () {
+ window.printLabelsA4 = function () {
   renderLabelsPreview();
   document.body.classList.add("printing-labels");
   var cleaned = false;
@@ -4555,8 +4829,9 @@ window.printLabelsA4 = function () {
   window.addEventListener("afterprint", cleanup);
   window.print();
   setTimeout(cleanup, 1500);
-};
-  (function applyExactButtonNeon() {
+ };
+
+ (function applyExactButtonNeon() {
   function styleExactButtons() {
     var btns = document.querySelectorAll("button");
     for (var i = 0; i < btns.length; i++) {
@@ -4572,8 +4847,9 @@ window.printLabelsA4 = function () {
     styleExactButtons();
   }
   setTimeout(styleExactButtons, 400);
-})();
-  (function bindDirectCartQtyEdit() {
+ })();
+
+ (function bindDirectCartQtyEdit() {
   document.addEventListener("change", function (e) {
     var target = e.target;
     if (!target || target.tagName !== "INPUT") return;
@@ -4595,13 +4871,14 @@ window.printLabelsA4 = function () {
       }
     }
   });
-})();
-  (function hideOnlySaleTicketOkButton() {
-  function isInsideSaleTicket(el) {
-    if (!el || !el.closest) return false;
-    var box = el.closest("#cartItems, .cart-items, .ticket-items, #ticketItems, .ticket-box, .sale-ticket, .cart-panel, .ticket-panel, [id*='ticket' i], [class*='ticket' i], [id*='cart' i], [class*='cart' i]");
+ })();
+
+ (function hideOnlySaleTicketOkButton() {
+  function isInsideSaleTicket(elNode) {
+    if (!elNode || !elNode.closest) return false;
+    var box = elNode.closest("#cartItems, .cart-items, .ticket-items, #ticketItems, .ticket-box, .sale-ticket, .cart-panel, .ticket-panel, [id*='ticket' i], [class*='ticket' i], [id*='cart' i], [class*='cart' i]");
     if (box) return true;
-    var parent = el.parentElement;
+    var parent = elNode.parentElement;
     for (var depth = 0; parent && depth < 6; depth++) {
       var pTxt = (parent.textContent || "").toUpperCase();
       if (pTxt.indexOf("TICKET ACTUAL") !== -1) return true;
@@ -4652,20 +4929,18 @@ window.printLabelsA4 = function () {
   } else {
     startObserver();
   }
-})();
-  (function guardCashDenomsByTicketTotal() {
+ })();
+
+ (function guardCashDenomsByTicketTotal() {
   function isLabelPrintViewActive() {
-    var txt = (document.body && document.body.innerText) || "";
-    return (
-      txt.indexOf("Imprimir Hoja A4") !== -1 ||
-      txt.indexOf("Formato A4:") !== -1 ||
-      txt.indexOf("Selecciona productos del catálogo") !== -1
-    );
+    var lv = el("labelsView");
+    return Boolean(lv && lv.style.display === "block");
   }
 
   function getTicketTotalValue() {
-    var bodyText = (document.body && document.body.innerText) || "";
-    var match = bodyText.match(/TOTAL\s*\$?\s*([0-9]+(?:[.,][0-9]{1,2})?)/i);
+    var totEl = el("totalVal");
+    var txt = (totEl && totEl.textContent) || "";
+    var match = txt.match(/([0-9]+(?:[.,][0-9]{1,2})?)/);
     if (match && match[1]) {
       var val = parseFloat(match[1].replace(",", "."));
       if (!isNaN(val)) return val;
@@ -4676,7 +4951,7 @@ window.printLabelsA4 = function () {
   function isCashControlButton(btn) {
     if (!btn || btn.tagName !== "BUTTON") return false;
     if (isLabelPrintViewActive()) return false;
-    if (btn.closest && btn.closest("[id*='label' i], [class*='label' i], [id*='etiqueta' i], [class*='etiqueta' i]")) {
+    if (btn.closest && btn.closest("#labelsView, [id*='label' i], [class*='label' i], [id*='etiqueta' i], [class*='etiqueta' i]")) {
       return false;
     }
     var txt = (btn.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -4729,8 +5004,9 @@ window.printLabelsA4 = function () {
   } else {
     initGuard();
   }
-})();
+ })();
  </script>  
+
  <script>
 (function initRolesAndCommissionsModule() {
   var SESSION_KEY = "fa_pos_active_session_v1";
@@ -4871,6 +5147,19 @@ window.printLabelsA4 = function () {
     }).join("");
   }
 
+  function syncHubSummaryCards(ventaVal, comVal, autenticado) {
+    var vText = autenticado ? fmtMoney(ventaVal) : "$0.00";
+    var cText = autenticado ? fmtMoney(comVal) : "$0.00";
+    ["hubTotalVentaGenerada", "ventasViewTotalVenta"].forEach(function (id) {
+      var node = el(id);
+      if (node) node.textContent = vText;
+    });
+    ["hubComisionGenerada", "ventasViewComision"].forEach(function (id) {
+      var node = el(id);
+      if (node) node.textContent = cText;
+    });
+  }
+
   window.renderRoleAndCommissionUI = function () {
     aplicarPermisosDesplegable();
 
@@ -4884,6 +5173,7 @@ window.printLabelsA4 = function () {
         pill.textContent = "🔒 Bloqueado · Ingresa PIN para ver ventas y comisiones";
       }
       if (mgrBtn) mgrBtn.style.display = "none";
+      syncHubSummaryCards(0, 0, false);
       return;
     }
 
@@ -4918,6 +5208,8 @@ window.printLabelsA4 = function () {
       : 0;
 
     var comPend = rowMatch ? Number(rowMatch.comision_pendiente || 0) : 0;
+
+    syncHubSummaryCards(ventaMostrar, comPend, true);
 
     if (pill) {
       pill.className = "role-commission-pill mono-num" + (gerente ? " is-manager" : "");
@@ -5125,6 +5417,9 @@ window.printLabelsA4 = function () {
     openAuthModal(sessionState.vendedor || "");
   }
 
+  window.bloquearOCambiarUsuarioRapido = bloquearOCambiarUsuarioRapido;
+  window.openAuthModal = openAuthModal;
+
   function asegurarBotonCambioUsuario() {
     var pill = el("sellerCommissionPill");
     if (!pill || !pill.parentNode) return;
@@ -5227,8 +5522,177 @@ window.printLabelsA4 = function () {
       }
     }
   }, 500);
-  })();
+ })();
  </script>
+
+ <script>
+ (function initPosViewsRouter() {
+  function mountHubControlsOnce() {
+    var sessionMount = el("hubSessionMount");
+    var opMount = el("hubOperationMount");
+    var invMount = el("hubInventoryMount");
+
+    if (sessionMount && !sessionMount.dataset.mounted) {
+      ["sellerCommissionPill", "btnOpenAuthModal", "btnQuickSwitchUser", "btnOpenManagerModal"].forEach(function (id) {
+        var node = el(id);
+        if (node) {
+          node.style.display = id === "btnOpenManagerModal" ? "none" : "inline-flex";
+          sessionMount.appendChild(node);
+        }
+      });
+      sessionMount.dataset.mounted = "1";
+    }
+
+    if (opMount && !opMount.dataset.mounted) {
+      var topCtrl = document.querySelector("#topCollapsible .top-controls");
+      if (topCtrl) {
+        Array.from(topCtrl.children).forEach(function (child) {
+          opMount.appendChild(child);
+        });
+      }
+      ["btnSync", "btnFullscreen", "btnLockScreen", "btnOpenLabels"].forEach(function (id) {
+        var node = el(id);
+        if (node) {
+          node.style.display = "inline-flex";
+          opMount.appendChild(node);
+        }
+      });
+      var soundBadge = el("soundToggle") && el("soundToggle").closest("label");
+      if (soundBadge) {
+        soundBadge.style.display = "inline-flex";
+        opMount.appendChild(soundBadge);
+      }
+      opMount.dataset.mounted = "1";
+    }
+
+    if (invMount && !invMount.dataset.mounted) {
+      var invCard = el("inventoryCard");
+      if (invCard) {
+        invMount.appendChild(invCard);
+      }
+      invMount.dataset.mounted = "1";
+    }
+  }
+
+  function showPosView(viewId, persist) {
+    mountHubControlsOnce();
+
+    var lv = el("labelsView");
+    if (lv) lv.style.display = "none";
+    var headerEl = document.querySelector("header");
+    if (headerEl) headerEl.style.display = "";
+
+    var views = document.querySelectorAll(".pos-view");
+    var found = false;
+    views.forEach(function (v) {
+      var active = v.id === viewId;
+      v.classList.toggle("active", active);
+      v.style.display = active ? "block" : "none";
+      if (active) found = true;
+    });
+
+    if (!found && views.length) {
+      views[0].classList.add("active");
+      views[0].style.display = "block";
+      viewId = views[0].id;
+    }
+
+    var btnMenu = el("btnGoMainMenuView");
+    var btnFact = el("btnGoFacturacionView");
+    var inBilling = viewId === "view-facturacion";
+
+    if (btnMenu) btnMenu.style.display = inBilling ? "inline-flex" : "none";
+    if (btnFact) btnFact.style.display = inBilling ? "none" : "inline-flex";
+
+    if (viewId === "view-inventario") {
+      var invCard = el("inventoryCard");
+      if (invCard) invCard.style.display = "block";
+      if (typeof renderInventoryCount === "function") renderInventoryCount();
+    }
+
+    if (viewId === "view-menu-principal" || viewId === "view-ventas") {
+      if (typeof window.renderRoleAndCommissionUI === "function") {
+        window.renderRoleAndCommissionUI();
+      }
+      if (typeof window.fetchCommissionsSummary === "function") {
+        window.fetchCommissionsSummary(true);
+      }
+    }
+
+    if (persist) {
+      try { sessionStorage.setItem("fa_pos_active_view_v1", viewId); } catch (_) {}
+    }
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (inBilling && typeof focusScanInput === "function" && !isTouchDevice()) {
+      focusScanInput();
+    }
+  }
+
+  function irAModuloPos(modulo) {
+    if (modulo === "venta") {
+      if (typeof mode !== "undefined" && mode === "INVENTARIO") {
+        mode = "VENTA";
+        if (typeof applyModeUI === "function") applyModeUI();
+      } else if (typeof mode !== "undefined" && mode === "PROFORMA") {
+        mode = "VENTA";
+        if (typeof applyModeUI === "function") applyModeUI();
+      }
+      showPosView("view-facturacion", true);
+    } else if (modulo === "proforma") {
+      if (typeof mode !== "undefined") {
+        mode = "PROFORMA";
+        if (typeof applyModeUI === "function") applyModeUI();
+      }
+      showPosView("view-facturacion", true);
+    } else if (modulo === "inventario") {
+      if (typeof mode !== "undefined") {
+        mode = "INVENTARIO";
+        if (typeof applyModeUI === "function") applyModeUI();
+      }
+      showPosView("view-inventario", true);
+    } else if (modulo === "ventas") {
+      showPosView("view-ventas", true);
+    } else {
+      showPosView("view-menu-principal", true);
+    }
+  }
+
+  window.showPosView = showPosView;
+  window.irAModuloPos = irAModuloPos;
+
+  if (el("btnGoMainMenuView")) {
+    el("btnGoMainMenuView").onclick = function () {
+      showPosView("view-menu-principal", true);
+    };
+  }
+  if (el("btnGoFacturacionView")) {
+    el("btnGoFacturacionView").onclick = function () {
+      irAModuloPos("venta");
+    };
+  }
+  if (el("btnHeaderSwitchUser")) {
+    el("btnHeaderSwitchUser").onclick = function () {
+      if (typeof window.bloquearOCambiarUsuarioRapido === "function") {
+        window.bloquearOCambiarUsuarioRapido();
+      } else if (typeof window.openAuthModal === "function") {
+        window.openAuthModal();
+      }
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      mountHubControlsOnce();
+      showPosView("view-facturacion", false);
+    });
+  } else {
+    mountHubControlsOnce();
+    showPosView("view-facturacion", false);
+  }
+ })();
+ </script>
+
  <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
@@ -5238,5 +5702,5 @@ window.printLabelsA4 = function () {
     });
   }
  </script>
-</body>  
+</body> 
 </html>
