@@ -4736,7 +4736,15 @@ window.printLabelsA4 = function () {
   var SESSION_KEY = "fa_pos_active_session_v1";
   var COMM_CACHE_KEY = "fa_pos_commissions_cache_v1";
 
-  var sessionState = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null") || {
+  function leerStorageSeguro(key) {
+    try {
+      return localStorage.getItem(key) || sessionStorage.getItem(key) || "null";
+    } catch (_) {
+      return "null";
+    }
+  }
+
+  var sessionState = JSON.parse(leerStorageSeguro(SESSION_KEY)) || {
     autenticado: false,
     vendedor: "",
     pin: "",
@@ -4744,7 +4752,7 @@ window.printLabelsA4 = function () {
     resumen: null
   };
 
-  var commissionsData = JSON.parse(sessionStorage.getItem(COMM_CACHE_KEY) || "null") || {
+  var commissionsData = JSON.parse(leerStorageSeguro(COMM_CACHE_KEY)) || {
     vendedores: [],
     totales: { venta_neta_pendiente: 0, comision_pendiente: 0 }
   };
@@ -4762,6 +4770,7 @@ window.printLabelsA4 = function () {
 
   function guardarSesion() {
     try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sessionState));
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionState));
     } catch (_) {}
   }
@@ -4770,6 +4779,7 @@ window.printLabelsA4 = function () {
     if (!dataObj) return;
     commissionsData = dataObj;
     try {
+      localStorage.setItem(COMM_CACHE_KEY, JSON.stringify(dataObj));
       sessionStorage.setItem(COMM_CACHE_KEY, JSON.stringify(dataObj));
     } catch (_) {}
     if (typeof window.renderRoleAndCommissionUI === "function") {
@@ -4877,29 +4887,43 @@ window.printLabelsA4 = function () {
       return;
     }
 
+    var usuarioActual = String(sessionState.vendedor || "").trim().toLowerCase();
     var activeVend = gerente
       ? String((el("vendedorSelect") && el("vendedorSelect").value) || sessionState.vendedor).trim()
       : String(sessionState.vendedor || "").trim();
 
     var list = Array.isArray(commissionsData.vendedores) ? commissionsData.vendedores : [];
-    var rowMatch = list.find(function (r) {
-      return String(r.vendedor || "").trim().toLowerCase() === activeVend.toLowerCase();
-    }) || (
-      !gerente && sessionState.resumen && sessionState.resumen.mi_resumen
-        ? sessionState.resumen.mi_resumen
-        : null
-    );
+
+    var rowMatch = null;
+    if (!gerente) {
+      rowMatch = list.find(function (r) {
+        return String((r && (r.vendedor || r.nombre)) || "").trim().toLowerCase() === usuarioActual;
+      }) || (
+        sessionState.resumen && sessionState.resumen.resumen_propio
+          ? sessionState.resumen.resumen_propio
+          : (sessionState.resumen && sessionState.resumen.mi_resumen ? sessionState.resumen.mi_resumen : null)
+      );
+    } else {
+      rowMatch = list.find(function (r) {
+        return String((r && (r.vendedor || r.nombre)) || "").trim().toLowerCase() === activeVend.toLowerCase();
+      }) || null;
+    }
 
     var ventaMostrar = rowMatch
-      ? Number(rowMatch.total_ventas_registradas || rowMatch.venta_neta_pendiente || 0)
+      ? Number(
+          rowMatch.total_ventas_registradas !== undefined
+            ? rowMatch.total_ventas_registradas
+            : (rowMatch.ventas_netas !== undefined ? rowMatch.ventas_netas : (rowMatch.venta_neta_pendiente || 0))
+        )
       : 0;
+
     var comPend = rowMatch ? Number(rowMatch.comision_pendiente || 0) : 0;
 
     if (pill) {
       pill.className = "role-commission-pill mono-num" + (gerente ? " is-manager" : "");
       pill.textContent =
         (gerente ? "👑 Gerente (" + sessionState.vendedor + ") · " : "👤 " + sessionState.vendedor + " · ") +
-        (gerente && activeVend.toLowerCase() !== sessionState.vendedor.toLowerCase() ? activeVend + " · " : "") +
+        (gerente && activeVend.toLowerCase() !== usuarioActual ? activeVend + " · " : "") +
         "Ventas: " + fmtMoney(ventaMostrar) +
         " | Com. Pend: " + fmtMoney(comPend);
     }
@@ -5044,6 +5068,12 @@ window.printLabelsA4 = function () {
           return;
         }
 
+        commissionsData = { vendedores: [], totales: { venta_neta_pendiente: 0, comision_pendiente: 0 } };
+        try {
+          localStorage.removeItem(COMM_CACHE_KEY);
+          sessionStorage.removeItem(COMM_CACHE_KEY);
+        } catch (_) {}
+
         var rolValidado = res.rol === "Gerente" ? "Gerente" : "Vendedor";
         sessionState = {
           autenticado: true,
@@ -5069,6 +5099,49 @@ window.printLabelsA4 = function () {
       .catch(function () {
         showToast("No se pudo validar el PIN con el servidor", true);
       });
+  }
+
+  function bloquearOCambiarUsuarioRapido() {
+    sessionState = {
+      autenticado: false,
+      vendedor: sessionState.vendedor || "",
+      pin: "",
+      rol: "Vendedor",
+      resumen: null
+    };
+    commissionsData = {
+      vendedores: [],
+      totales: { venta_neta_pendiente: 0, comision_pendiente: 0 }
+    };
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(COMM_CACHE_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(COMM_CACHE_KEY);
+    } catch (_) {}
+
+    aplicarPermisosDesplegable();
+    window.renderRoleAndCommissionUI();
+    openAuthModal(sessionState.vendedor || "");
+  }
+
+  function asegurarBotonCambioUsuario() {
+    var pill = el("sellerCommissionPill");
+    if (!pill || !pill.parentNode) return;
+    if (el("btnQuickSwitchUser")) return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btnQuickSwitchUser";
+    btn.className = "btn-secondary btn-sm";
+    btn.style.marginLeft = "6px";
+    btn.textContent = "Cambiar usuario";
+    btn.title = "Cambiar vendedor o ingresar como Gerente con PIN";
+    btn.onclick = function () {
+      bloquearOCambiarUsuarioRapido();
+    };
+
+    pill.insertAdjacentElement("afterend", btn);
   }
 
   if (el("btnOpenAuthModal")) {
@@ -5138,17 +5211,23 @@ window.printLabelsA4 = function () {
     });
   }
 
+  asegurarBotonCambioUsuario();
+
   setTimeout(function () {
     aplicarPermisosDesplegable();
-    window.renderRoleAndCommissionUI();
-    if (!sessionState.autenticado && APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") === -1) {
-      openAuthModal();
-    } else if (sessionState.autenticado) {
+    if (sessionState.autenticado && sessionState.vendedor) {
       setSelectVendedorSeguro(sessionState.vendedor);
-      window.fetchCommissionsSummary(true);
+      aplicarPermisosDesplegable();
+      window.renderRoleAndCommissionUI();
+      window.fetchCommissionsSummary(true, sessionState.vendedor);
+    } else {
+      window.renderRoleAndCommissionUI();
+      if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") === -1) {
+        openAuthModal();
+      }
     }
   }, 500);
-})();
+  })();
  </script>
  <script>
   if ("serviceWorker" in navigator) {
