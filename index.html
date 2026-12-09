@@ -1465,6 +1465,21 @@ input[placeholder*="código de barras"] {
   padding: 11px 14px !important;
   font-size: 14px !important;
 }
+    /* Destello suave persistente en la fila seleccionada hasta elegir otra */
+.prod-item.prod-selected-glow {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.14)) !important;
+  box-shadow: inset 4px 0 0 #10b981, 0 0 14px rgba(16, 185, 129, 0.25) !important;
+  border-color: rgba(16, 185, 129, 0.65) !important;
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+
+/* Destello de luz al presionar el botón OK */
+.btn-select-prod.ok-flash-light {
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 28px rgba(16, 185, 129, 0.85) !important;
+  filter: brightness(1.35) !important;
+  transform: scale(0.97) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
+}
   </style>
 </head>
 <body>
@@ -2808,6 +2823,18 @@ input[placeholder*="código de barras"] {
 
   var sku = String(btnEl.getAttribute("data-sku") || "").trim();
   var rowEl = btnEl.closest(".prod-item");
+      document.querySelectorAll("#productList .prod-item.prod-selected-glow").forEach(function (item) {
+  item.classList.remove("prod-selected-glow");
+});
+if (rowEl) {
+  rowEl.classList.add("prod-selected-glow");
+}
+btnEl.classList.remove("ok-flash-light");
+void btnEl.offsetWidth;
+btnEl.classList.add("ok-flash-light");
+setTimeout(function () {
+  btnEl.classList.remove("ok-flash-light");
+}, 240);
   var nombreVisible = "";
   if (rowEl) {
     var nameNode = rowEl.querySelector(".prod-name");
