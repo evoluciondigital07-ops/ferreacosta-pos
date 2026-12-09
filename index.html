@@ -4963,25 +4963,43 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
   setTimeout(keepOnlyPlusOne, 200);
 })();
     (function () {
-  function toggleEtiquetasGrid() {
-    var input = document.querySelector("input[placeholder*='Buscar' i], input[placeholder*='SKU' i], input[placeholder*='código' i]");
-    var tieneFiltro = input && input.value.trim().length > 0;
-    var cajas = document.querySelectorAll("div, section");
-    for (var i = 0; i < cajas.length; i++) {
-      var c = cajas[i];
-      if (!c || c.id === "root" || c.tagName === "BODY") continue;
-      var btns = c.querySelectorAll("button");
-      var masUno = 0;
-      for (var j = 0; j < btns.length; j++) {
-        if ((btns[j].textContent || "").trim() === "+1") masUno++;
-      }
-      if (masUno >= 6 && c.offsetHeight > 180) {
-        c.style.display = tieneFiltro ? "" : "none";
+  function syncEtiquetasGrid() {
+    var searchInput = document.querySelector(
+      "input[placeholder*='Buscar' i], input[placeholder*='SKU' i], input[placeholder*='código' i], input[type='search']"
+    );
+    var hasQuery = !!(searchInput && searchInput.value.trim().length > 0);
+
+    var buttons = document.querySelectorAll("button");
+    var cardContainers = new Set();
+
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      if ((btn.textContent || "").trim() !== "+1") continue;
+
+      var card = btn.parentElement;
+      for (var hop = 0; hop < 4 && card && card.parentElement; hop++) {
+        if (card.parentElement.children.length >= 4) {
+          cardContainers.add(card.parentElement);
+          break;
+        }
+        card = card.parentElement;
       }
     }
+
+    cardContainers.forEach(function (grid) {
+      if (hasQuery) {
+        grid.style.removeProperty("display");
+      } else {
+        grid.style.setProperty("display", "none", "important");
+      }
+    });
   }
-  document.addEventListener("input", function () { setTimeout(toggleEtiquetasGrid, 30); }, true);
-  setInterval(toggleEtiquetasGrid, 500);
+
+  document.addEventListener("input", function () {
+    setTimeout(syncEtiquetasGrid, 20);
+  }, true);
+
+  setInterval(syncEtiquetasGrid, 300);
 })();
   </script>
 </body>
