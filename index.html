@@ -1451,6 +1451,20 @@
     }
     .mgr-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
     .mgr-table td.num, .mgr-table th.num { text-align: right; }
+    /* Separación vertical arriba y abajo de la barra de escaneo */
+input[placeholder*="Escanea código de barras"],
+input[placeholder*="código de barras"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 1 100% !important;
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  margin-top: 10px !important;
+  margin-bottom: 10px !important;
+  padding: 11px 14px !important;
+  font-size: 14px !important;
+}
   </style>
 </head>
 <body>
