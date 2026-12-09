@@ -2785,19 +2785,48 @@
     }
 
     el("productList").addEventListener("click", function (e) {
-      var btnEl = e.target.closest(".btn-select-prod");
-      if (!btnEl || btnEl.disabled) return;
-      blurActiveKeyboard();
-      var sku = btnEl.getAttribute("data-sku");
-      var prod = findCatalogItemBySku(sku);
-      if (!prod) return;
-      if (mode === "INVENTARIO") {
-        addProductToInventoryCount(prod, 1);
-      } else {
-        addProductToTicket(prod, 1, true);
-      }
-      focusScanInput();
-    });
+  var btnEl = e.target.closest(".btn-select-prod");
+  if (!btnEl) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+  blurActiveKeyboard();
+
+  var sku = String(btnEl.getAttribute("data-sku") || "").trim();
+  var rowEl = btnEl.closest(".prod-item");
+  var nombreVisible = "";
+  if (rowEl) {
+    var nameNode = rowEl.querySelector(".prod-name");
+    nombreVisible = nameNode ? String(nameNode.textContent || "").trim().toLowerCase() : "";
+  }
+
+  var prod = null;
+  for (var i = 0; i < catalog.length; i++) {
+    var c = catalog[i];
+    if (!c) continue;
+    var mismoSku = sku && String(c.sku || "").trim().toLowerCase() === sku.toLowerCase();
+    var mismoNombre = nombreVisible && String(c.nombre || "").trim().toLowerCase() === nombreVisible;
+    if (mismoSku || mismoNombre) {
+      prod = c;
+      break;
+    }
+  }
+  if (!prod) {
+    prod = findCatalogItemBySku(sku);
+  }
+  if (!prod) {
+    showToast("No se encontró el producto en el catálogo", true);
+    return;
+  }
+
+  if (mode === "INVENTARIO") {
+    addProductToInventoryCount(prod, 1);
+  } else {
+    addProductToTicket(prod, 1, true);
+  }
+
+  focusScanInput();
+});
 
     function addProductToTicket(prod, qty, withSound) {
       if (!prod) return;
