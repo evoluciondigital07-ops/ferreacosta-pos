@@ -1480,6 +1480,16 @@ input[placeholder*="código de barras"] {
   transform: scale(0.97) !important;
   transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
 }
+    /* Destello de luz al presionar el botón +1 en Etiquetas A4 */
+.plus1-flash-light,
+button.plus1-flash-light,
+[data-action*="add"].plus1-flash-light,
+[class*="plus"].plus1-flash-light {
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 28px rgba(16, 185, 129, 0.85) !important;
+  filter: brightness(1.35) !important;
+  transform: scale(0.96) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
+}
   </style>
 </head>
 <body>
@@ -5069,6 +5079,19 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
 
   setInterval(syncEtiquetasGrid, 300);
 })();
+    document.addEventListener("click", function (e) {
+  var targetBtn = e.target.closest("button, [role='button'], a");
+  if (!targetBtn) return;
+  var txt = String(targetBtn.textContent || "").replace(/\s+/g, "").trim();
+  if (txt !== "+1") return;
+
+  targetBtn.classList.remove("plus1-flash-light");
+  void targetBtn.offsetWidth;
+  targetBtn.classList.add("plus1-flash-light");
+  setTimeout(function () {
+    targetBtn.classList.remove("plus1-flash-light");
+  }, 240);
+});
   </script>
 </body>
 </html>
