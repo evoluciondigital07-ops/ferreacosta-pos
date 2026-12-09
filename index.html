@@ -4758,6 +4758,141 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
 
     applyRoleAndCommissionUI();
     fetchSellerStats();
+    (function () {
+  function normalizeSellerKey(val) {
+    return String(val || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toUpperCase();
+  }
+
+  function renderSellerStatsBadge(soldAmount, commAmount, sellerLabel) {
+    var pill = document.getElementById("sellerCommissionPill");
+    if (!pill) return;
+
+    var sold = Number(soldAmount) || 0;
+    var comm = Number(commAmount) || 0;
+    var currentText = pill.textContent || "";
+    var namePart = sellerLabel || (currentText.split("·")[0] || "Vendedor").trim();
+
+    pill.textContent =
+      namePart +
+      " · Vendido: $" +
+      sold.toFixed(2) +
+      " | Com: $" +
+      comm.toFixed(2);
+  }
+
+  window.syncSellerStatsDisplay = function (payload) {
+    if (!payload) return;
+
+    var activeSeller =
+      window.currentSeller ||
+      window.activeVendor ||
+      (document.getElementById("vendorSelect") && document.getElementById("vendorSelect").value) ||
+      "";
+    var targetKey = normalizeSellerKey(activeSeller);
+
+    // Soporta distintos formatos de respuesta desde Apps Script o estado local
+    if (payload.statsBySeller && typeof payload.statsBySeller === "object") {
+      var matchKey = Object.keys(payload.statsBySeller).find(function (k) {
+        return normalizeSellerKey(k) === targetKey;
+      });
+      if (matchKey) {
+        var st = payload.statsBySeller[matchKey] || {};
+        renderSellerStatsBadge(
+          st.vendido != null ? st.vendido : st.totalVendido,
+          st.comision != null ? st.comision : st.commission,
+          activeSeller
+        );
+        return;
+      }
+    }
+
+    if (Array.isArray(payload.sellers)) {
+      var found = payload.sellers.find(function (s) {
+        var candidate = s && (s.vendedor || s.usuario || s.nombre || s.seller);
+        return normalizeSellerKey(candidate) === targetKey;
+      });
+      if (found) {
+        renderSellerStatsBadge(
+          found.vendido != null ? found.vendido : found.totalVendido,
+          found.comision != null ? found.comision : found.commission,
+          activeSeller
+        );
+        return;
+      }
+    }
+
+    if (payload.vendido != null || payload.comision != null || payload.totalVendido != null) {
+      renderSellerStatsBadge(
+        payload.vendido != null ? payload.vendido : payload.totalVendido,
+        payload.comision != null ? payload.comision : payload.commission,
+        activeSeller
+      );
+    }
+  };
+})();
+  (function () {
+  function getSafeTicketTotal() {
+    if (typeof window.getTicketTotal === "function") {
+      return Number(window.getTicketTotal()) || 0;
+    }
+    if (Array.isArray(window.ticket)) {
+      return window.ticket.reduce(function (acc, item) {
+        var qty = Number(item && (item.qty || item.cantidad || item.cant)) || 0;
+        var price = Number(item && (item.precio || item.price || item.pvp)) || 0;
+        return acc + (qty * price);
+      }, 0);
+    }
+    return 0;
+  }
+
+  function hasTicketItems() {
+    if (Array.isArray(window.ticket) && window.ticket.length > 0) {
+      return getSafeTicketTotal() > 0;
+    }
+    return getSafeTicketTotal() > 0;
+  }
+
+  function blockIfEmptyTicket() {
+    if (!hasTicketItems()) {
+      if (typeof window.showToast === "function") {
+        window.showToast("Agrega al menos un producto al ticket antes de ingresar monedas o billetes.", true);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // Envuelve las funciones de efectivo si existen en tu scope global
+  var cashFnNames = [
+    "addCashDenom",
+    "addDenomination",
+    "handleDenomClick",
+    "setExactCash",
+    "applyExactAmount",
+    "addPlusTwo"
+  ];
+
+  cashFnNames.forEach(function (fnName) {
+    if (typeof window[fnName] === "function" && !window[fnName]._faGuarded) {
+      var originalFn = window[fnName];
+      var guardedFn = function () {
+        if (blockIfEmptyTicket()) {
+          if (typeof window.resetCashReceived === "function") {
+            window.resetCashReceived();
+          }
+          return;
+        }
+        return originalFn.apply(this, arguments);
+      };
+      guardedFn._faGuarded = true;
+      window[fnName] = guardedFn;
+    }
+  });
+})();
   </script>
 </body>
 </html>
