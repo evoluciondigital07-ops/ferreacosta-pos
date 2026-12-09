@@ -5160,6 +5160,67 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
   document.addEventListener("DOMContentLoaded", aplicar);
   setInterval(aplicar, 600);
 })();
+    (function blindarContadorVendidoCom() {
+  function aNumero(val) {
+    if (val === null || val === undefined || val === "") return NaN;
+    var limp = String(val).replace(/[^0-9.-]/g, "");
+    var n = Number(limp);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function extraerMonto(obj) {
+    if (!obj || typeof obj !== "object") return NaN;
+    var claves = ["vendidoPendiente", "vendido", "totalVendido", "ventas", "total", "subtotal", "monto"];
+    for (var i = 0; i < claves.length; i++) {
+      var n = aNumero(obj[claves[i]]);
+      if (!isNaN(n)) return n;
+    }
+    return NaN;
+  }
+
+  function extraerComision(obj, vendidoNum) {
+    if (!obj || typeof obj !== "object") return NaN;
+    var claves = ["comisionPendiente", "comision", "commission", "comisiones", "totalComision"];
+    for (var i = 0; i < claves.length; i++) {
+      var n = aNumero(obj[claves[i]]);
+      if (!isNaN(n)) return n;
+    }
+    var pct = aNumero(obj.comisionPct !== undefined ? obj.comisionPct : (window.sellerStatsCache && window.sellerStatsCache.comisionPct));
+    if (!isNaN(vendidoNum)) {
+      return vendidoNum * ((isNaN(pct) ? 3 : pct) / 100);
+    }
+    return NaN;
+  }
+
+  var ultimoVendido = 0;
+  var ultimaCom = 0;
+
+  var origRender = window.renderSellerStatsBadge;
+  if (typeof origRender === "function") {
+    window.renderSellerStatsBadge = function (vendido, comision, sellerLabel) {
+      var vNum = aNumero(vendido);
+      var cNum = aNumero(comision);
+      if (!isNaN(vNum) && vNum > 0) ultimoVendido = vNum;
+      if (!isNaN(cNum) && cNum > 0) ultimaCom = cNum;
+      if ((isNaN(vNum) || vNum === 0) && ultimoVendido > 0) vNum = ultimoVendido;
+      if ((isNaN(cNum) || cNum === 0) && ultimaCom > 0) cNum = ultimaCom;
+      return origRender.call(this, isNaN(vNum) ? 0 : vNum, isNaN(cNum) ? 0 : cNum, sellerLabel);
+    };
+  }
+
+  var origSync = window.syncSellerStatsDisplay;
+  if (typeof origSync === "function") {
+    window.syncSellerStatsDisplay = function (payload) {
+      if (payload && typeof payload === "object") {
+        var v = extraerMonto(payload);
+        var c = extraerComision(payload, v);
+        if (!isNaN(v) && v > 0) ultimoVendido = v;
+        if (!isNaN(c) && c > 0) ultimaCom = c;
+      }
+      return origSync.apply(this, arguments);
+    };
+  }
+})();
   </script>
 </body>
 </html>
