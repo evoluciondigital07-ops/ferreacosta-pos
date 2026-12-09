@@ -4939,6 +4939,29 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
     }
   }, true);
 })();
+    (function () {
+  function keepOnlyPlusOne() {
+    document.querySelectorAll("button").forEach(function (btn) {
+      var t = (btn.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^\+\s*6$/i.test(t) || /^hoja\s*\(\s*\d+\s*\)$/i.test(t) || /^agregar\s*lote$/i.test(t)) {
+        btn.style.setProperty("display", "none", "important");
+        btn.disabled = true;
+      }
+    });
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(keepOnlyPlusOne, 40);
+  }, true);
+
+  var obs = new MutationObserver(function () {
+    keepOnlyPlusOne();
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener("DOMContentLoaded", keepOnlyPlusOne);
+  setTimeout(keepOnlyPlusOne, 200);
+})();
   </script>
 </body>
 </html>
