@@ -1725,7 +1725,7 @@
       <button type="button" class="btn-green" onclick="addBatchLabelFromInputs()">+ Agregar lote</button>
     </div>
 
-    <div id="lblProductSelector" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:8px; margin-bottom:14px;"></div>
+    <div id="lblProductSelector" style="display:none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:8px; margin-bottom:14px;"></div>
 
     <div class="lbl-preview-wrap">
       <div id="lblSheetsContainer"></div>
@@ -4136,31 +4136,22 @@
     }
 
     function openLabelsView() {
-      stopCameraScanner(true);
-      if (el("labelsView")) {
-        el("labelsView").style.display = "block";
-      }
-      if (document.querySelector("header")) {
-        document.querySelector("header").style.display = "none";
-      }
-      if (document.querySelector("main.container")) {
-        document.querySelector("main.container").style.display = "none";
-      }
-      if (!lblSelectedEntries.length) {
-        var items = lblGetItems();
-        if (items.length) {
-          var cfg = lblGetFormatConfig();
-          var initialQty = Math.min(cfg.perSheet, Math.max(1, items.length));
-          for (var i = 0; i < initialQty; i++) {
-            var it = items[i % items.length];
-            lblSelectedEntries.push({ code: it.code, name: it.name, price: it.price });
-          }
-        }
-      }
-      renderLabelsProductList();
-      renderLabelsPreview();
-    }
-
+  stopCameraScanner(true);
+  if (el("labelsView")) {
+    el("labelsView").style.display = "block";
+  }
+  if (document.querySelector("header")) {
+    document.querySelector("header").style.display = "none";
+  }
+  if (document.querySelector("main.container")) {
+    document.querySelector("main.container").style.display = "none";
+  }
+  if (el("lblSearchInput")) {
+    el("lblSearchInput").value = "";
+  }
+  renderLabelsProductList();
+  renderLabelsPreview();
+}
     function closeLabelsView() {
       document.body.classList.remove("printing-labels");
       if (el("labelsView")) {
@@ -4175,41 +4166,48 @@
       focusScanInput();
     }
 
-    function renderLabelsProductList() {
-      var container = el("lblProductSelector");
-      if (!container) return;
-      var q = String((el("lblSearchInput") && el("lblSearchInput").value) || "").trim().toLowerCase();
-      var items = lblGetItems().filter(function (it) {
-        if (!q) return true;
-        return it.code.toLowerCase().indexOf(q) !== -1 || it.name.toLowerCase().indexOf(q) !== -1;
-      });
+function renderLabelsProductList() {
+  var container = el("lblProductSelector");
+  if (!container) return;
+  var q = String((el("lblSearchInput") && el("lblSearchInput").value) || "").trim().toLowerCase();
 
-      if (!items.length) {
-        container.innerHTML = '<div style="font-size:12px; color:var(--muted);">No hay productos que coincidan con la búsqueda.</div>';
-        return;
-      }
+  if (!q) {
+    container.style.display = "none";
+    container.innerHTML = "";
+    window.__lblFilteredItems = [];
+    return;
+  }
 
-      var cfg = lblGetFormatConfig();
-      var html = "";
-      items.slice(0, 60).forEach(function (it, idx) {
-        var priceText = it.price !== null ? "$" + it.price.toFixed(2) : "Sin PVP";
-        html +=
-          '<div style="background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">' +
-          '<div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lblEscapeHtml(it.name) + "</div>" +
-          '<div style="font-size:11px; color:var(--muted); display:flex; justify-content:space-between;">' +
-          "<span>Código: <strong>" + lblEscapeHtml(it.code) + "</strong></span>" +
-          "<span>" + lblEscapeHtml(priceText) + "</span>" +
-          "</div>" +
-          '<div style="display:flex; gap:6px;">' +
-          '<button type="button" class="btn-sm" onclick="addProductLabel(' + idx + ', 1, false)">+ 1</button>' +
-          '<button type="button" class="btn-sm" onclick="addProductLabel(' + idx + ', 6, false)">+ 6</button>' +
-          '<button type="button" class="btn-sm btn-green" onclick="addProductLabel(' + idx + ', ' + cfg.perSheet + ', true)">Hoja (' + cfg.perSheet + ")</button>" +
-          "</div>" +
-          "</div>";
-      });
-      container.innerHTML = html;
-      window.__lblFilteredItems = items;
-    }
+  var items = lblGetItems().filter(function (it) {
+    return it.code.toLowerCase().indexOf(q) !== -1 || it.name.toLowerCase().indexOf(q) !== -1;
+  });
+
+  container.style.display = "grid";
+
+  if (!items.length) {
+    container.innerHTML = '<div style="font-size:12px; color:var(--muted);">No hay productos que coincidan con la búsqueda.</div>';
+    window.__lblFilteredItems = [];
+    return;
+  }
+
+  var html = "";
+  items.slice(0, 60).forEach(function (it, idx) {
+    var priceText = it.price !== null ? "$" + it.price.toFixed(2) : "Sin PVP";
+    html +=
+      '<div style="background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">' +
+      '<div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lblEscapeHtml(it.name) + "</div>" +
+      '<div style="font-size:11px; color:var(--muted); display:flex; justify-content:space-between;">' +
+      "<span>Código: <strong>" + lblEscapeHtml(it.code) + "</strong></span>" +
+      "<span>" + lblEscapeHtml(priceText) + "</span>" +
+      "</div>" +
+      '<div style="display:flex; gap:6px;">' +
+      '<button type="button" class="btn-sm btn-green" onclick="addProductLabel(' + idx + ', 1, false)">+ 1</button>' +
+      "</div>" +
+      "</div>";
+  });
+  container.innerHTML = html;
+  window.__lblFilteredItems = items;
+}
 
     function addProductLabel(filteredIdx, qty, fillSheet) {
       var list = window.__lblFilteredItems || lblGetItems();
