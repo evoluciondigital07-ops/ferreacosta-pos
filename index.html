@@ -4962,6 +4962,45 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
   window.addEventListener("DOMContentLoaded", keepOnlyPlusOne);
   setTimeout(keepOnlyPlusOne, 200);
 })();
+    (function () {
+  function hideFullGridUnlessSearching() {
+    var searchInput = document.querySelector("input[placeholder*='Buscar' i], input[placeholder*='SKU' i], input[placeholder*='código' i]");
+    var query = searchInput ? (searchInput.value || "").trim() : "";
+
+    document.querySelectorAll("div, section, ul, grid").forEach(function (box) {
+      if (box.id === "root" || box.id === "app" || box.tagName === "BODY") return;
+      var plusOneBtns = box.querySelectorAll("button");
+      var countPlusOne = 0;
+      plusOneBtns.forEach(function (b) {
+        if (/^\+\s*1$/.test((b.textContent || "").trim())) countPlusOne++;
+      });
+
+      if (countPlusOne >= 6 && box.offsetHeight > 180) {
+        if (!query) {
+          box.style.setProperty("display", "none", "important");
+        } else {
+          box.style.removeProperty("display");
+        }
+      }
+    });
+  }
+
+  document.addEventListener("input", function () {
+    setTimeout(hideFullGridUnlessSearching, 30);
+  }, true);
+
+  document.addEventListener("click", function () {
+    setTimeout(hideFullGridUnlessSearching, 50);
+  }, true);
+
+  var obs = new MutationObserver(function () {
+    hideFullGridUnlessSearching();
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener("DOMContentLoaded", hideFullGridUnlessSearching);
+  setTimeout(hideFullGridUnlessSearching, 250);
+})();
   </script>
 </body>
 </html>
