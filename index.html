@@ -1809,10 +1809,10 @@
 
     var DEFAULT_VENDORS = ["Vendedor 1", "Vendedor 2", "Vendedor 3"];
     var SAMPLE_CATALOG = [
-      { sku: "FER-001", nombre: "Disco de corte metal 4-1/2"", precio: 1.50, unidad: "und", stock: 25 },
+      { sku: "FER-001", nombre: "Disco de corte metal 4-1/2\"", precio: 1.50, unidad: "und", stock: 25 },
       { sku: "FER-002", nombre: "Cable flexible #14 AWG negro", precio: 0.65, unidad: "m", stock: 120 },
-      { sku: "FER-003", nombre: "Cinta aislante negra 3/4"", precio: 1.10, unidad: "und", stock: 0 },
-      { sku: "FER-004", nombre: "Tornillo drywall 6x1" caja x100", precio: 2.80, unidad: "cja", stock: 14 },
+      { sku: "FER-003", nombre: "Cinta aislante negra 3/4\"", precio: 1.10, unidad: "und", stock: 0 },
+      { sku: "FER-004", nombre: "Tornillo drywall 6x1\" caja x100", precio: 2.80, unidad: "cja", stock: 14 },
       { sku: "FER-005", nombre: "Silicona transparente 42.5ml", precio: 1.50, unidad: "und", stock: 8 },
       { sku: "FER-006", nombre: "Interruptor sencillo 3V blanco", precio: 2.75, unidad: "und", stock: 6 }
     ];
@@ -4720,39 +4720,44 @@
       syncCatalog = function (silent) {
         _origSyncCatalogAuth.apply(this, arguments);
         if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) return;
-        fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store" })
-  .then(function (r) {
-    if (!r.ok) {
-      throw new Error("Error HTTP al cargar usuarios: " + r.status);
+fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) {
+            if (!r.ok) {
+              throw new Error("Error HTTP al cargar usuarios: " + r.status);
+            }
+            return r.json();
+          })
+          .then(function (d) {
+            if (d && d.ok && Array.isArray(d.users)) {
+              var merged = Object.assign({}, DEFAULT_PIN_DIRECTORY);
+              d.users.forEach(function (row) {
+                if (row && row.usuario) {
+                  merged[String(row.usuario).trim()] = {
+                    pin: String(row.pin || ""),
+                    rol: String(row.rol || "VENDEDOR").toUpperCase(),
+                    comisionPct: Number(row.comisionPct) || 0
+                  };
+                }
+              });
+              pinDirectory = merged;
+            }
+          })
+          .catch(function (err) {
+            console.warn("No se pudo actualizar directorio de PINs:", err);
+          })
+          .finally(function () {
+            if (typeof applyRoleAndCommissionUI === "function") {
+              applyRoleAndCommissionUI();
+            }
+            if (typeof fetchSellerStats === "function") {
+              fetchSellerStats();
+            }
+          });
+      };
     }
-    return r.json();
-  })
-  .then(function (d) {
-    if (d && d.ok && Array.isArray(d.users)) {
-      var merged = Object.assign({}, DEFAULT_PIN_DIRECTORY);
-      d.users.forEach(function (row) {
-        if (row && row.usuario) {
-          merged[String(row.usuario).trim()] = {
-            pin: String(row.pin || ""),
-            rol: String(row.rol || "VENDEDOR").toUpperCase(),
-            comisionPct: Number(row.comisionPct) || 0
-          };
-        }
-      });
-      pinDirectory = merged;
-    }
-  })
-  .catch(function (err) {
-    console.warn("No se pudo actualizar directorio de PINs:", err);
-  })
-  .finally(function () {
-    if (typeof applyRoleAndCommissionUI === "function") {
-      applyRoleAndCommissionUI();
-    }
-    if (typeof fetchSellerStats === "function") {
-      fetchSellerStats();
-    }
-  });
+
+    applyRoleAndCommissionUI();
+    fetchSellerStats();
   </script>
 </body>
 </html>
