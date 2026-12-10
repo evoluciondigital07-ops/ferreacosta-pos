@@ -1562,6 +1562,7 @@ button.plus1-flash-light,
           <div class="vendor-group">
             <select id="vendedorSelect"></select>
             <button type="button" id="btnOpenVendorModal" class="btn-info btn-sm">👤 + Vendedor</button>
+            <button type="button" id="btnAbrirLiquidar" class="btn-info btn-sm">Liquidar comisión</button>
           </div>
 
           <button type="button" id="btnSync" class="btn-sm">🔄 Sincronizar</button>
@@ -1816,7 +1817,32 @@ button.plus1-flash-light,
       <div id="vendorList" class="vendor-list"></div>
     </div>
   </div>
+<div id="modalLiquidar" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999;">
+  <div style="background:#151a24; color:#fff; max-width:420px; margin:8% auto; padding:20px; border-radius:10px;">
+    <h3>Liquidar comisión de vendedor</h3>
 
+    <label style="display:block; margin-top:10px;">Vendedor</label>
+    <input type="text" id="liqVendedor" readonly style="width:100%; padding:8px; margin-top:4px;" />
+
+    <label style="display:block; margin-top:10px;">Método de pago</label>
+    <select id="liqMetodoPago" style="width:100%; padding:8px; margin-top:4px;">
+      <option value="Efectivo Caja">Efectivo Caja</option>
+      <option value="Transferencia">Transferencia</option>
+      <option value="Depósito / Cheque">Depósito / Cheque</option>
+    </select>
+
+    <label style="display:block; margin-top:10px;">Autorizado por</label>
+    <input type="text" id="liqAutorizadoPor" placeholder="Ej. Admin" style="width:100%; padding:8px; margin-top:4px;" />
+
+    <label style="display:block; margin-top:10px;">Observaciones</label>
+    <input type="text" id="liqObservaciones" placeholder="Ej. Corte semanal" style="width:100%; padding:8px; margin-top:4px;" />
+
+    <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" id="btnCancelarLiquidar">Cancelar</button>
+      <button type="button" id="btnConfirmarLiquidar">Confirmar liquidación</button>
+    </div>
+  </div>
+</div>
   <div id="authModal" class="modal-backdrop">
     <div class="modal">
       <div class="card-title" style="margin-bottom:8px;">
@@ -5222,5 +5248,81 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
   }
 })();
   </script>
+  <script>
+(function () {
+  const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbyKQt0SooTmiMsr-OGZullNSFEj_ArLFtaS42VP0zoYH4we_A-dDlBdb2OL41ci5gnt/exec";
+  const ID_SELECT_VENDEDOR = "vendedorSelect";
+
+  const btnAbrir = document.getElementById("btnAbrirLiquidar");
+  const modal = document.getElementById("modalLiquidar");
+  const btnCancelar = document.getElementById("btnCancelarLiquidar");
+  const btnConfirmar = document.getElementById("btnConfirmarLiquidar");
+
+  if (!btnAbrir || !modal || !btnCancelar || !btnConfirmar) return;
+
+  btnAbrir.addEventListener("click", () => {
+    const sel = document.getElementById(ID_SELECT_VENDEDOR);
+    const vendedor = sel ? sel.value.trim() : "";
+
+    if (!vendedor) {
+      alert("Selecciona primero un vendedor.");
+      return;
+    }
+
+    document.getElementById("liqVendedor").value = vendedor;
+    document.getElementById("liqAutorizadoPor").value = "Admin";
+    document.getElementById("liqObservaciones").value = "";
+    modal.style.display = "block";
+  });
+
+  btnCancelar.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  btnConfirmar.addEventListener("click", async () => {
+    const vendedor = document.getElementById("liqVendedor").value.trim();
+    const metodo_pago = document.getElementById("liqMetodoPago").value;
+    const autorizado_por = document.getElementById("liqAutorizadoPor").value.trim();
+    const observaciones = document.getElementById("liqObservaciones").value.trim();
+
+    if (!vendedor || !autorizado_por) {
+      alert("Completa el vendedor y quién autoriza.");
+      return;
+    }
+
+    btnConfirmar.disabled = true;
+    btnConfirmar.textContent = "Liquidando...";
+
+    try {
+      const resp = await fetch(URL_APPS_SCRIPT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "liquidar_comision_vendedor",
+          vendedor,
+          metodo_pago,
+          autorizado_por,
+          observaciones
+        })
+      });
+
+      const data = await resp.json();
+
+      if (!data.ok) {
+        alert(data.error || "No se pudo realizar la liquidación.");
+        return;
+      }
+
+      modal.style.display = "none";
+      alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
+    } catch (err) {
+      alert("Error al conectar con Apps Script.");
+    } finally {
+      btnConfirmar.disabled = false;
+      btnConfirmar.textContent = "Confirmar liquidación";
+    }
+  });
+})();
+</script>
 </body>
 </html>
