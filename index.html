@@ -2796,7 +2796,7 @@ button.plus1-flash-light,
       if (!Array.isArray(vendors) || !vendors.length) vendors = DEFAULT_VENDORS.slice();
       localStorage.setItem("fa_vendors", JSON.stringify(vendors));
       var sel = el("vendedorSelect");
-      var prev = selectedName || sel.value;
+      var prev = selectedName || localStorage.getItem("fa_selected_vendor") || sel.value;
       sel.innerHTML = "";
       vendors.forEach(function (v) {
         var opt = document.createElement("option");
@@ -4854,10 +4854,11 @@ function renderLabelsProductList() {
 
     if (el("vendedorSelect")) {
       el("vendedorSelect").addEventListener("change", function () {
-        sellerStatsCache = { vendidoPendiente: 0, comisionPendiente: 0, comisionPct: 3 };
-        applyRoleAndCommissionUI();
-        fetchSellerStats();
-      });
+    localStorage.setItem("fa_selected_vendor", this.value);
+    sellerStatsCache = { vendidoPendiente: 0, comisionPendiente: 0, comisionPct: 3 };
+    applyRoleAndCommissionUI();
+    fetchSellerStats();
+  });
     }
 
     var _origGenerateSaleAuth = typeof generateSale === "function" ? generateSale : null;
