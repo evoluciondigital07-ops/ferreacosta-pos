@@ -1559,41 +1559,43 @@ button.plus1-flash-light,
         </div>
 
         <div class="header-right">
-          <div id="docNumberBadge" class="doc-pill mono-num">Comprobante: V-000001</div>
-          <div class="header-right-badges">
-            <span id="connBadge" class="badge">Modo Local</span>
-            <label class="badge" style="cursor:pointer;">
-              <input type="checkbox" id="soundToggle" checked style="margin-right:2px;" /> Sonido
-            </label>
-            <button type="button" id="btnFullscreen" class="btn-sm">⛶ Pantalla</button>
-            <button type="button" id="btnLockScreen" class="btn-sm" title="Bloquear salida de pantalla completa">🔓 Bloquear</button>
-            <button type="button" id="btnOpenLabels" class="btn-sm" onclick="openLabelsView()">🏷️ Etiquetas A4</button>
-            <span id="sellerCommissionPill" class="role-commission-pill mono-num">👤 Vendedor · Vendido: $0.00 | Com: $0.00</span>
-            <button type="button" id="btnOpenAuthModal" class="btn-sm">🔐 PIN / Rol</button>
-            <button type="button" id="btnOpenManagerModal" class="btn-info btn-sm" style="display:none;">📊 Panel Gerencial</button>
-          </div>
+        <div id="docNumberBadge" class="doc-pill mono-num">Comprobante: V-000001</div>
+      <span id="sellerCommissionPill" class="role-commission-pill mono-num">👤 Vendedor · Vendido: $0.00 | Com: $0.00</span>
+
+      <div id="menuOpcionesExtra" style="display: none;">
+        <div class="header-right-badges">
+          <span id="connBadge" class="badge">Modo local</span>
+          <label class="badge" style="cursor:pointer;">
+            <input type="checkbox" id="soundToggle" checked style="margin-right:2px;" /> Sonido
+          </label>
         </div>
-      </div>
+        <button type="button" id="btnFullscreen" class="btn-sm">⛶ Pantalla</button>
+        <button type="button" id="btnLockScreen" class="btn-sm" title="Bloquear salida de pantalla completa">🔒 Bloquear</button>
+        <button type="button" id="btnOpenLabels" class="btn-sm" onclick="openLabelsView()">🏷️ Etiquetas A4</button>
+        <button type="button" id="btnOpenAuthModal" class="btn-sm">🔐 PIN / Rol</button>
+        <button type="button" id="btnOpenManagerModal" class="btn-info btn-sm" style="display:none;">📊 Panel Gerencial</button>
 
-      <div id="topCollapsible" class="collapsible-panel">
-        <div class="top-controls">
-          <select id="cajaSelect">
-            <option value="Caja Principal">🏪 Caja Principal</option>
-            <option value="Caja 2 - Mostrador">🏬 Caja 2 - Mostrador</option>
-            <option value="Caja Rápida">⚡ Caja Rápida</option>
-          </select>
+        <div id="topCollapsible" class="collapsible-panel">
+          <div class="top-controls">
+            <select id="cajaSelect">
+              <option value="Caja Principal">🏪 Caja Principal</option>
+              <option value="Caja 2 - Mostrador">🏬 Caja 2 - Mostrador</option>
+              <option value="Caja Rápida">⚡ Caja Rápida</option>
+            </select>
 
-          <div class="vendor-group">
-            <select id="vendedorSelect"></select>
-            <button type="button" id="btnOpenVendorModal" class="btn-info btn-sm">👤 + Vendedor</button>
-            <button type="button" id="btnAbrirLiquidar" class="btn-info btn-sm">Liquidar comisión</button>
+            <div class="vendor-group">
+              <select id="vendedorSelect"></select>
+              <button type="button" id="btnOpenVendorModal" class="btn-info btn-sm">👤+ Vendedor</button>
+              <button type="button" id="btnAbrirLiquidar" class="btn-info btn-sm">Liquidar comisión</button>
+            </div>
+
+            <button type="button" id="btnSync" class="btn-sm">🔄 Sincronizar</button>
           </div>
-
-          <button type="button" id="btnSync" class="btn-sm">🔄 Sincronizar</button>
         </div>
       </div>
     </div>
-  </header>
+  </div> 
+        </header>
 
   <main class="container">
     <section class="left-col">
@@ -5371,6 +5373,18 @@ alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
       btnConfirmar.disabled = false;
       btnConfirmar.textContent = "Confirmar liquidación";
     }
+  });
+})();
+</script>
+  <script>
+(function () {
+  var btnToggle = document.getElementById("btnToggleTopPanel");
+  var menuExtra = document.getElementById("menuOpcionesExtra");
+  if (!btnToggle || !menuExtra) return;
+
+  btnToggle.addEventListener("click", function () {
+    var estaOculto = menuExtra.style.display === "none";
+    menuExtra.style.display = estaOculto ? "block" : "none";
   });
 })();
 </script>
