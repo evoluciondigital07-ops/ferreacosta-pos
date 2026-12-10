@@ -1522,6 +1522,30 @@ button.plus1-flash-light,
   white-space: nowrap !important;
   margin: 0 !important;
 }
+    @keyframes pulsoVentaSuave {
+  0% {
+    filter: brightness(0.96);
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.35), inset 0 0 6px rgba(0, 245, 212, 0.2);
+  }
+  100% {
+    filter: brightness(1.16);
+    box-shadow: 0 0 22px rgba(0, 245, 212, 0.85), inset 0 0 12px rgba(0, 245, 212, 0.45);
+  }
+}
+
+.btn-resplandor-hover {
+  transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.btn-resplandor-hover:hover,
+.btn-resplandor-hover:focus-visible {
+  filter: brightness(1.18);
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.8), inset 0 0 10px rgba(0, 245, 212, 0.4);
+}
+
+.btn-pulso-principal {
+  animation: pulsoVentaSuave 2.8s ease-in-out infinite alternate;
+}
   </style>
 </head>
 <body>
@@ -1707,7 +1731,7 @@ button.plus1-flash-light,
 
       <div id="checkoutCard" class="card">
         <div class="checkout-actions" style="margin-top:0;">
-          <button type="button" id="btnGenerateSale" class="btn-green fa-btn-neon-green">✅ Generar Venta</button>
+          <button type="button" id="btnGenerateSale" class="btn-green fa-btn-neon-green btn-pulso-principal">✅ Generar Venta</button>
           <button type="button" id="btnPrint" class="btn-sm no-print">🖨 Imprimir Ticket</button>
         </div>
       </div>
