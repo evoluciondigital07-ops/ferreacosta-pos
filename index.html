@@ -5314,7 +5314,33 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
       }
 
       modal.style.display = "none";
-      alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
+
+// Poner en $0.00 vendido y comisión del vendedor liquidado
+if (typeof window.renderSellerStatsBadge === "function") {
+  try {
+    window.renderSellerStatsBadge(0, 0);
+  } catch (e) {}
+}
+if (typeof window.syncSellerStatsDisplay === "function") {
+  try {
+    const vendedorActual = vendedor;
+    const statsActual = (window.lastStatsPayload && window.lastStatsPayload.statsBySeller) || {};
+    const copiaStats = Object.assign({}, statsActual);
+    Object.keys(copiaStats).forEach((k) => {
+      if (k.toLowerCase() === vendedorActual.toLowerCase()) {
+        copiaStats[k] = Object.assign({}, copiaStats[k], {
+          vendido: 0,
+          totalVendido: 0,
+          comision: 0,
+          comisionTotal: 0
+        });
+      }
+    });
+    window.syncSellerStatsDisplay({ statsBySeller: copiaStats });
+  } catch (e) {}
+}
+
+alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
     } catch (err) {
       alert("Error al conectar con Apps Script.");
     } finally {
