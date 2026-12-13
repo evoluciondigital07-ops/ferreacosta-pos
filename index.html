@@ -2206,12 +2206,12 @@ button.plus1-flash-light,
           var osc = sharedAudioCtx.createOscillator();
           var gain = sharedAudioCtx.createGain();
 
-          osc.type = success ? "triangle" : "sawtooth";
-          osc.frequency.setValueAtTime(success ? 1760 : 340, now);
+          osc.type = success ? "square" : "sawtooth";
+          osc.frequency.setValueAtTime(success ? 1850 : 360, now);
 
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(success ? 0.16 : 0.12, now + 0.004);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + (success ? 0.065 : 0.14));
+          gain.gain.linearRampToValueAtTime(success ? 0.65 : 0.55, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (success ? 0.14 : 0.22));
 
           osc.connect(gain);
           gain.connect(sharedAudioCtx.destination);
