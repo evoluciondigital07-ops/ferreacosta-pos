@@ -3024,10 +3024,8 @@ setTimeout(function () {
       var code = String(rawCode || "").trim();
       if (!code || scanBusy || isGeneratingSale) return false;
 
-      var onlyDigits = code.replace(/\D+/g, "");
-      if (code === onlyDigits && onlyDigits.length > 13) {
-        code = onlyDigits.slice(-13);
-      }
+     var onlyDigits = code.replace(/\D+/g, "");
+    var isPureDigits = (code === onlyDigits);
 
       var normalizedProf = extractProformaCode(code);
       if (mode !== "INVENTARIO" && normalizedProf.indexOf("P-") === 0) {
@@ -3170,13 +3168,25 @@ setTimeout(function () {
       }
 
       if (!silentNotFound) {
-        if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
-        playBeep(false);
-        showToast("Codigo no encontrado: " + code, true);
-        blurActiveKeyboard();
-        focusScanInput();
-      }
-      return false;
+      if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
+      playBeep(false);
+      showToast("Código no encontrado: " + code, true);
+      blurActiveKeyboard();
+      focusScanInput();
+    }
+
+    if (!isFallback13 && isPureDigits && onlyDigits.length === 14) {
+      return handleCodeLookup(
+        onlyDigits.slice(-13),
+        Object.assign({}, options, {
+          silentNotFound: silentNotFound,
+          clearInputOnMatch: clearInputOnMatch,
+          _isFallback13: true
+        })
+      );
+    }
+
+    return false;
     }
 
     function updateChangeCalc() {
@@ -4013,28 +4023,30 @@ setTimeout(function () {
         return;
       }
 
-      var digitsOnly = raw.replace(/\D+/g, "");
-      if (digitsOnly.length === 13 && raw === digitsOnly) {
-        handleCodeLookup(digitsOnly, { silentNotFound: true, clearInputOnMatch: true });
-        return;
-      }
+    var digitsOnly = raw.replace(/\D+/g, "");
+    if (digitsOnly.length === 13 && raw === digitsOnly) {
+      handleCodeLookup(digitsOnly, { silentNotFound: true, clearInputOnMatch: true });
+      return;
+    }
 
-      if (digitsOnly.length > 13) {
-        var last13 = digitsOnly.slice(-13);
-        handleCodeLookup(last13, { silentNotFound: true, clearInputOnMatch: true });
-        return;
-      }
+    if (digitsOnly.length === 14 && raw === digitsOnly) {
+      handleCodeLookup(digitsOnly, { silentNotFound: true, clearInputOnMatch: true });
+      return;
+    }
 
-      autoScanTimer = setTimeout(function () {
-        var latest = el("scanInput").value.trim();
-        var latestDigits = latest.replace(/\D+/g, "");
-        if (latestDigits.length >= 12) {
-          handleCodeLookup(latestDigits.length > 13 ? latestDigits.slice(-13) : latestDigits, {
-            silentNotFound: true,
-            clearInputOnMatch: true
-          });
-        }
-      }, 100);
+    autoScanTimer = setTimeout(function () {
+      var latest = el("scanInput").value.replace(/[\r\n\t]+/g, "").trim();
+      var latestDigits = latest.replace(/\D+/g, "");
+      if (latestDigits.length >= 12) {
+        var candidate = (latest === latestDigits && latestDigits.length > 14)
+          ? latestDigits.slice(-14)
+          : latest;
+        handleCodeLookup(candidate, {
+          silentNotFound: true,
+          clearInputOnMatch: true
+        });
+      }
+    }, 100); 
     });
 
     el("btnAddScan").onclick = function () {
