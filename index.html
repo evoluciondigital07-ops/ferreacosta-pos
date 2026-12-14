@@ -4041,10 +4041,10 @@ setTimeout(function () {
         var candidate = (latest === latestDigits && latestDigits.length > 14)
       ? latestDigits.slice(-14)
       : latest;
-    var ok = handleCodeLookup(candidate, { silentNotFound: true, clearInputOnMatch: true });
-    if (!ok && latest === latestDigits && latestDigits.length > 14 && el("scanInput")) {
-      el("scanInput").value = "";
-    }
+    handleCodeLookup(candidate, {
+      silentNotFound: true,
+      clearInputOnMatch: true
+    });
   }
 }, 100);
     });
