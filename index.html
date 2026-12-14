@@ -3607,21 +3607,22 @@ setTimeout(function () {
       scanBusy = true;
       lastScanCode = "";
       lastScanTime = nowMs;
-      el("btnGenerateSale").disabled = true;
-      el("btnGenerateSale").textContent = "Procesando...";
-
-      var btnSaleEl = el("btnGenerateSale");
+  var btnSaleEl = el("btnGenerateSale");
 var prevBtnText = btnSaleEl ? btnSaleEl.textContent : "";
 var saleUnlocked = false;
-
+if (btnSaleEl) {
+  btnSaleEl.disabled = true;
+  btnSaleEl.textContent = "Procesando...";
+}
 function releaseSaleLock() {
   if (saleUnlocked) return;
   saleUnlocked = true;
   isGeneratingSale = false;
   scanBusy = false;
   if (btnSaleEl) {
-    btnSaleEl.disabled = false;
-    btnSaleEl.textContent = prevBtnText || (isProforma ? "Generar Proforma" : "Cobrar / Generar Venta");
+  btnSaleEl.textContent = (prevBtnText && prevBtnText !== "Procesando...")
+  ? prevBtnText
+  : (isProforma ? "Generar Proforma" : "Cobrar / Generar Venta");
   }
 }
       
