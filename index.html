@@ -3404,11 +3404,13 @@ setTimeout(function () {
 
           var hasPending = Array.isArray(pendingQueue) && pendingQueue.length > 0;
           if (!hasPending && data.last_venta_seq !== undefined && data.last_venta_seq !== null) {
-            var srvVenta = parseInt(data.last_venta_seq, 10);
-            if (isFinite(srvVenta) && srvVenta >= 0) {
-              localStorage.setItem("fa_seq_venta", String(srvVenta));
-            }
-          }
+      var srvVenta = parseInt(data.last_venta_seq, 10);
+      var locVenta = parseInt(localStorage.getItem("fa_seq_venta") || "0", 10) || 0;
+      if (isFinite(srvVenta) && srvVenta >= 0) {
+        var seqFinal = Math.max(srvVenta, locVenta, 179);
+        localStorage.setItem("fa_seq_venta", String(seqFinal));
+      }
+    }
           if (!hasPending && data.last_proforma_seq !== undefined && data.last_proforma_seq !== null) {
             var srvProf = parseInt(data.last_proforma_seq, 10);
             if (isFinite(srvProf) && srvProf >= 0) {
