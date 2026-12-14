@@ -4010,45 +4010,42 @@ setTimeout(function () {
     });
 
     el("scanInput").addEventListener("input", function () {
-      usbScannerActive = true;
-      if (isTouchDevice()) {
-        setScanInputKeyboardMode(true);
-      }
-      clearTimeout(autoScanTimer);
-      var raw = el("scanInput").value.trim();
-      if (!raw) return;
-
-      if (/^P-\d{3,}$/i.test(raw)) {
-        handleCodeLookup(raw, { silentNotFound: true, clearInputOnMatch: true });
-        return;
-      }
-
-    var digitsOnly = raw.replace(/\D+/g, "");
-    if (digitsOnly.length === 13 && raw === digitsOnly) {
-      handleCodeLookup(digitsOnly, { silentNotFound: true, clearInputOnMatch: true });
-      return;
-    }
-
-    if (digitsOnly.length === 14 && raw === digitsOnly) {
-      handleCodeLookup(digitsOnly, { silentNotFound: true, clearInputOnMatch: true });
-      return;
-    }
-
-    autoScanTimer = setTimeout(function () {
-      var latest = el("scanInput").value.replace(/[\r\n\t]+/g, "").trim();
-      var latestDigits = latest.replace(/\D+/g, "");
-      if (latestDigits.length >= 12) {
-        var candidate = (latest === latestDigits && latestDigits.length > 14)
-      ? latestDigits.slice(-14)
-      : latest;
-    handleCodeLookup(candidate, {
-      silentNotFound: true,
-      clearInputOnMatch: true
-    });
+  usbScannerActive = true;
+  if (isTouchDevice()) {
+    setScanInputKeyboardMode(true);
   }
-}, 100);
-    });
+  clearTimeout(autoScanTimer);
+  var raw = el("scanInput").value.trim();
+  if (!raw) return;
 
+  if (/^P-\d{3,}$/i.test(raw)) {
+    handleCodeLookup(raw, { silentNotFound: true, clearInputOnMatch: true });
+    return;
+  }
+
+  var digitsOnly = raw.replace(/\D+/g, "");
+  if (digitsOnly.length === 13 && raw === digitsOnly) {
+    handleCodeLookup(digitsOnly, { silentNotFound: true, clearInputOnMatch: true });
+    return;
+  }
+
+  if (digitsOnly.length > 13) {
+    var last13 = digitsOnly.slice(-13);
+    handleCodeLookup(last13, { silentNotFound: true, clearInputOnMatch: true });
+    return;
+  }
+
+  autoScanTimer = setTimeout(function () {
+    var latest = el("scanInput").value.trim();
+    var latestDigits = latest.replace(/\D+/g, "");
+    if (latestDigits.length >= 12) {
+      handleCodeLookup(latestDigits.length > 13 ? latestDigits.slice(-13) : latestDigits, {
+        silentNotFound: true,
+        clearInputOnMatch: true
+      });
+    }
+  }, 100);
+});
     el("btnAddScan").onclick = function () {
       handleCodeLookup(el("scanInput").value, { silentNotFound: false, clearInputOnMatch: true });
       blurActiveKeyboard();
