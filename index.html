@@ -3115,11 +3115,6 @@ setTimeout(function () {
 
       var now = Date.now();
       var normCode = code.toLowerCase();
-      if (normCode === lastScanCode && now - lastScanTime < SCAN_COOLDOWN_MS) {
-        if (el("scanInput")) el("scanInput").value = "";
-        focusScanInput(false, true);
-        return false;
-      }
 
       var isNumericBarcode = /^[0-9]{6,14}$/.test(code);
       var match = catalogBySku[normCode] || null;
@@ -3150,7 +3145,7 @@ setTimeout(function () {
         if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
         usbScannerActive = true;
         focusScanInput(false, true);
-        setTimeout(function () { scanBusy = false; }, 900);
+        setTimeout(function () { scanBusy = false; }, 120);
         return true;
       }
 
