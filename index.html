@@ -2070,42 +2070,68 @@ button.plus1-flash-light,
     }
 
     function enqueuePendingPayload(payloadObj) {
-      if (!payloadObj) return;
-      pendingQueue.push(payloadObj);
-      if (pendingQueue.length > 50) {
-        pendingQueue = pendingQueue.slice(pendingQueue.length - 50);
-      }
-      persistPendingQueue();
+  if (!payloadObj) return;
+  if (!Array.isArray(pendingQueue)) {
+    pendingQueue = [];
+  }
+  var txId = String(payloadObj.tx_id || payloadObj.clientTxId || "").trim();
+  if (txId) {
+    var alreadyQueued = pendingQueue.some(function (q) {
+      return q && String(q.tx_id || q.clientTxId || "").trim() === txId;
+    });
+    if (alreadyQueued) return;
+  }
+  pendingQueue.push(payloadObj);
+  if (pendingQueue.length > 50) {
+    pendingQueue = pendingQueue.slice(pendingQueue.length - 50);
+  }
+  persistPendingQueue();
+}
+
+function flushPendingQueue() {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) return;
+  if (!Array.isArray(pendingQueue) || !pendingQueue.length) return;
+
+  var snapshot = pendingQueue.slice();
+  pendingQueue = [];
+
+  var requeueIfMissing = function (item) {
+    if (!item) return;
+    var txId = String(item.tx_id || item.clientTxId || "").trim();
+    var exists = pendingQueue.some(function (q) {
+      if (!q) return false;
+      var qTx = String(q.tx_id || q.clientTxId || "").trim();
+      return txId ? (qTx === txId) : (q === item);
+    });
+    if (!exists) {
+      pendingQueue.push(item);
     }
+    persistPendingQueue();
+  };
 
-    function flushPendingQueue() {
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") !== -1) return;
-      if (!Array.isArray(pendingQueue) || !pendingQueue.length) return;
+  snapshot.forEach(function (item) {
+    if (!item) return;
+    var txId = String(item.tx_id || item.clientTxId || "").trim();
+    if (!txId) return;
 
-      var snapshot = pendingQueue.slice();
-      pendingQueue = [];
-      persistPendingQueue();
-
-      snapshot.forEach(function (item) {
-        if (!item || !item.tx_id) return;
-        fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(item)
-        })
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            if (!data || data.ok === false) {
-              pendingQueue.push(item);
-              persistPendingQueue();
-            }
-          })
-          .catch(function () {
-            pendingQueue.push(item);
-            persistPendingQueue();
-          });
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(item)
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || data.ok === false) {
+          requeueIfMissing(item);
+        } else {
+          persistPendingQueue();
+        }
+      })
+      .catch(function () {
+        requeueIfMissing(item);
       });
-    }
+  });
+}
 
     function indexCodeKeysForProduct(rawVal, prodObj) {
       if (rawVal === undefined || rawVal === null) return;
@@ -3584,6 +3610,21 @@ setTimeout(function () {
       el("btnGenerateSale").disabled = true;
       el("btnGenerateSale").textContent = "Procesando...";
 
+      var btnSaleEl = el("btnGenerateSale");
+var prevBtnText = btnSaleEl ? btnSaleEl.textContent : "";
+var saleUnlocked = false;
+
+function releaseSaleLock() {
+  if (saleUnlocked) return;
+  saleUnlocked = true;
+  isGeneratingSale = false;
+  scanBusy = false;
+  if (btnSaleEl) {
+    btnSaleEl.disabled = false;
+    btnSaleEl.textContent = prevBtnText || (isProforma ? "Generar Proforma" : "Cobrar / Generar Venta");
+  }
+}
+      
       var prefix = isProforma ? "P-" : "V-";
       var seqKey = isProforma ? "fa_seq_proforma" : "fa_seq_venta";
       var nextSeq = (parseInt(localStorage.getItem(seqKey) || "0", 10) || 0) + 1;
@@ -3725,12 +3766,14 @@ setTimeout(function () {
                   items: mappedItems
                 };
                 persistProformas();
+                releaseSaleLock();
               }
             }
           })
           .catch(function () {
             enqueuePendingPayload(payload);
             showToast("Venta " + idDoc + " en cola local; se sincronizará automáticamente", true);
+            releaseSaleLock();
           });
       }
     }
