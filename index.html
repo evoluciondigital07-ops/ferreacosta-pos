@@ -4039,14 +4039,14 @@ setTimeout(function () {
       var latestDigits = latest.replace(/\D+/g, "");
       if (latestDigits.length >= 12) {
         var candidate = (latest === latestDigits && latestDigits.length > 14)
-          ? latestDigits.slice(-14)
-          : latest;
-        handleCodeLookup(candidate, {
-          silentNotFound: true,
-          clearInputOnMatch: true
-        });
-      }
-    }, 100); 
+      ? latestDigits.slice(-14)
+      : latest;
+    var ok = handleCodeLookup(candidate, { silentNotFound: true, clearInputOnMatch: true });
+    if (!ok && latest === latestDigits && latestDigits.length > 14 && el("scanInput")) {
+      el("scanInput").value = "";
+    }
+  }
+}, 100);
     });
 
     el("btnAddScan").onclick = function () {
