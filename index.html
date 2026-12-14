@@ -3407,7 +3407,7 @@ setTimeout(function () {
       var srvVenta = parseInt(data.last_venta_seq, 10);
       var locVenta = parseInt(localStorage.getItem("fa_seq_venta") || "0", 10) || 0;
       if (isFinite(srvVenta) && srvVenta >= 0) {
-        var seqFinal = Math.max(srvVenta, locVenta, 179);
+        var seqFinal = Math.max(srvVenta, locVenta, 185);
         localStorage.setItem("fa_seq_venta", String(seqFinal));
       }
     }
@@ -5445,11 +5445,11 @@ alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
     var now = Date.now();
     if (now - lastAutoSyncAt < 20000) return;
     if (typeof pendingQueue !== "undefined" && Array.isArray(pendingQueue) && pendingQueue.length > 0) return;
-    var btn = document.getElementById("btnSync");
-    if (!btn || btn.disabled) return;
-    if (String(btn.textContent || "").indexOf("Sincronizar") === -1) return;
+    if (typeof syncCatalog !== "function") return;
+    if (typeof isGeneratingSale !== "undefined" && isGeneratingSale) return;
+    if (typeof isSavingInventory !== "undefined" && isSavingInventory) return;
     lastAutoSyncAt = now;
-    btn.click();
+    syncCatalog(true);
   }
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) autoSyncCorrelativo();
