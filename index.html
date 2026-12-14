@@ -5439,6 +5439,23 @@ alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
     menuExtra.style.display = estaOculto ? "block" : "none";
   });
 })();
+(function () {
+  var lastAutoSyncAt = 0;
+  function autoSyncCorrelativo() {
+    var now = Date.now();
+    if (now - lastAutoSyncAt < 20000) return;
+    if (typeof pendingQueue !== "undefined" && Array.isArray(pendingQueue) && pendingQueue.length > 0) return;
+    var btn = document.getElementById("btnSync");
+    if (!btn || btn.disabled) return;
+    if (String(btn.textContent || "").indexOf("Sincronizar") === -1) return;
+    lastAutoSyncAt = now;
+    btn.click();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) autoSyncCorrelativo();
+  });
+  window.addEventListener("focus", autoSyncCorrelativo);
+})();
 </script>
 </body>
 </html>
