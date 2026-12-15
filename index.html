@@ -3427,7 +3427,11 @@ setTimeout(function () {
         .then(function (res) { return res.json(); })
         .then(function (data) {
           if (Array.isArray(data.items) && data.items.length > 0) {
-            catalog = data.items;
+            catalog = data.items.map(function (it) {
+              return Object.assign({}, it, {
+                precio: Number((Number(it.precio) || 0).toFixed(2))
+              });
+            });
             localStorage.setItem("fa_catalog", JSON.stringify(catalog));
             el("connBadge").textContent = "Sheets Conectado";
             el("connBadge").classList.add("ok");
