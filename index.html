@@ -2133,13 +2133,41 @@ function flushPendingQueue() {
   });
 }
 
+    function normalizarClaveBarcode_(val) {
+      return String(val || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/_+/g, "_");
+    }
+    
     function indexCodeKeysForProduct(rawVal, prodObj) {
       if (rawVal === undefined || rawVal === null) return;
-      var parts = String(rawVal).split(/[,;|/]+/);
+      var rawStr = String(rawVal || "").trim();
+      if (rawStr) {
+        var fullNorm = normalizarClaveBarcode_(rawStr);
+        if (fullNorm && !catalogBySku[fullNorm]) {
+          catalogBySku[fullNorm] = prodObj;
+        }
+        var fullNoUnderscore = fullNorm.replace(/_/g, "");
+        if (fullNoUnderscore && !catalogBySku[fullNoUnderscore]) {
+          catalogBySku[fullNoUnderscore] = prodObj;
+        }
+      }
+
+      var parts = rawStr.split(/[,;|/]+/);
       for (var k = 0; k < parts.length; k++) {
         var cleanKey = String(parts[k] || "").trim().toLowerCase();
         if (cleanKey && !catalogBySku[cleanKey]) {
           catalogBySku[cleanKey] = prodObj;
+        }
+        var normPart = normalizarClaveBarcode_(parts[k]);
+        if (normPart && !catalogBySku[normPart]) {
+          catalogBySku[normPart] = prodObj;
+        }
+        var noUnderscorePart = normPart.replace(/_/g, "");
+        if (noUnderscorePart && !catalogBySku[noUnderscorePart]) {
+          catalogBySku[noUnderscorePart] = prodObj;
         }
         var digitsOnly = cleanKey.replace(/\D+/g, "");
         if (digitsOnly.length >= 6) {
@@ -2155,7 +2183,7 @@ function flushPendingQueue() {
         }
       }
     }
-
+    
     function rebuildCatalogIndex() {
       catalogBySku = {};
       for (var i = 0; i < catalog.length; i++) {
@@ -3141,9 +3169,15 @@ setTimeout(function () {
 
       var now = Date.now();
       var normCode = code.toLowerCase();
+      var compactCode = normalizarClaveBarcode_(code);
+      var compactNoUnderscore = compactCode.replace(/_/g, "");
 
       var isNumericBarcode = /^[0-9]{6,14}$/.test(code);
-      var match = catalogBySku[normCode] || null;
+      var match =
+        catalogBySku[normCode] ||
+        (compactCode ? catalogBySku[compactCode] : null) ||
+        (compactNoUnderscore ? catalogBySku[compactNoUnderscore] : null) ||
+        null;
 
       if (!match && isNumericBarcode && normCode.length === 12) {
         match = catalogBySku["6" + normCode] || catalogBySku["0" + normCode] || null;
