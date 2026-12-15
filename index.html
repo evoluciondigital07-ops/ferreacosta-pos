@@ -2191,6 +2191,9 @@ function flushPendingQueue() {
         if (!prod) continue;
         if (prod.sku) {
           indexCodeKeysForProduct(prod.sku, prod);
+          if (String(prod.sku).indexOf(",") !== -1) {
+            indexCodeKeysForProduct(String(prod.sku).split(",").slice(1).join(","), prod);
+          }
         }
         indexCodeKeysForProduct(prod.codigosAlternos, prod);
         indexCodeKeysForProduct(prod.codigos_alternos, prod);
