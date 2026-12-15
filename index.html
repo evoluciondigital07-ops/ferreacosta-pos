@@ -1190,7 +1190,9 @@
     .lbl-grid-30 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(10, 1fr); }
     .lbl-grid-21 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(7, 1fr); }
     .lbl-grid-12 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
-
+    .lbl-grid-44 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(11, 1fr); }
+    .lbl-grid-16 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(8, 1fr); }
+    
     .lbl-sticker {
       border: 1px dashed #cbd5e1;
       padding: 1.2mm 2mm;
@@ -1792,8 +1794,10 @@ button.plus1-flash-light,
       <label>
         Formato A4:
         <select id="lblFormatSelect" onchange="renderLabelsPreview()">
+          <option value="44">44 / hoja (45 × 19 mm · 4×11)</option>
           <option value="30">30 / hoja (50 × 25 mm · 3×10)</option>
           <option value="21">21 / hoja (65 × 35 mm · 3×7)</option>
+          <option value="16">16 / hoja (95 × 33 mm · 2×8)</option>
           <option value="12" selected>12 / hoja (100 × 40 mm · 2×6)</option>
         </select>
       </label>
@@ -4385,11 +4389,17 @@ function releaseSaleLock() {
 
     function lblGetFormatConfig() {
       var fmt = String((el("lblFormatSelect") && el("lblFormatSelect").value) || "12");
+      if (fmt === "44") {
+        return { perSheet: 44, gridClass: "lbl-grid-44", label: "44/hoja · 45×19mm", barHeight: 20, fontSize: 7 };
+      }
       if (fmt === "30") {
         return { perSheet: 30, gridClass: "lbl-grid-30", label: "30/hoja · 50×25mm", barHeight: 28, fontSize: 8 };
       }
       if (fmt === "21") {
         return { perSheet: 21, gridClass: "lbl-grid-21", label: "21/hoja · 65×35mm", barHeight: 36, fontSize: 9 };
+      }
+      if (fmt === "16") {
+        return { perSheet: 16, gridClass: "lbl-grid-16", label: "16/hoja · 95×33mm", barHeight: 34, fontSize: 9 };
       }
       return { perSheet: 12, gridClass: "lbl-grid-12", label: "12/hoja · 100×40mm", barHeight: 46, fontSize: 10 };
     }
