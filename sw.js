@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ferreacosta-pos-v44';
+const CACHE_NAME = 'ferreacosta-pos-v45';
 const CORE_ASSETS = [
   './',
   './index.html',
