@@ -3524,15 +3524,12 @@ setTimeout(function () {
             '<div class="rcpt-line"><span>CAMBIO / VUELTO:</span><strong>' + fmtMoney(cambio) + "</strong></div>"
           );
 
-      var qrSectionHtml = isProforma
-        ? (
-            '<div class="rcpt-qr-box">' +
-            '<div class="rcpt-sub">ESCANEA CON EL CELULAR PARA CARGAR</div>' +
-            '<img id="rcptQrImg" src="' + buildQrUrl(info.idVenta) + '" alt="QR ' + info.idVenta + '" />' +
-            '<div class="rcpt-qr-code">' + info.idVenta + "</div>" +
-            "</div>"
-          )
-        : "";
+      var qrSectionHtml =
+        '<div class="rcpt-qr-box">' +
+        '<div class="rcpt-sub">' + (isProforma ? "ESCANEA CON EL CELULAR PARA CARGAR" : "CÓDIGO DE COMPROBANTE") + "</div>" +
+        '<img id="rcptQrImg" src="' + buildQrUrl(info.idVenta) + '" alt="QR ' + info.idVenta + '" />' +
+        '<div class="rcpt-qr-code">' + info.idVenta + "</div>" +
+        "</div>";
 
       return (
         '<div class="rcpt-center">' +
