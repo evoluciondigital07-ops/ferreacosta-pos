@@ -2497,6 +2497,13 @@ function flushPendingQueue() {
       return profObj.canjeada === true || st === "canjeada" || st === "vendida" || st === "usada";
     }
 
+function leerStockLocal(prodObj) {
+      if (!prodObj || typeof prodObj !== "object") return null;
+      if (prodObj.stock === undefined || prodObj.stock === null || prodObj.stock === "") return null;
+      var n = Number(prodObj.stock);
+      return isFinite(n) ? n : null;
+    }
+    
     function loadProformaIntoTicket(rawCode, clearInputOnMatch) {
       var normalized = String(rawCode || "").trim().toUpperCase();
       if (!normalized) return false;
@@ -2551,6 +2558,7 @@ function flushPendingQueue() {
       loadedProformaId = normalized;
 
       var addedCount = 0;
+      var skippedStockCount = 0;
       for (var i = 0; i < proformaData.items.length; i++) {
         var pItem = proformaData.items[i];
         var qtyToAdd = Number(pItem.cant !== undefined ? pItem.cant : pItem.cantidad) || 0;
@@ -2564,7 +2572,11 @@ function flushPendingQueue() {
           unidad: pItem.unidad || "und",
           stock: null
         };
-
+var stk = leerStockLocal(sourceProd);
+      if (stk !== null && (stk <= 0 || qtyToAdd > stk)) {
+        skippedStockCount += 1;
+        continue;
+      }
         var prevQty = 0;
         for (var t = 0; t < ticket.length; t++) {
           if (String(ticket[t].sku || "").toLowerCase() === String(sourceProd.sku || "").toLowerCase()) {
