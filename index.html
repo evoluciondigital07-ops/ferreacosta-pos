@@ -3104,7 +3104,7 @@ setTimeout(function () {
           return true;
         }
 
-       if (typeof APPS_SCRIPT_URL === "string" && APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") === -1) {
+        if (typeof APPS_SCRIPT_URL === "string" && APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf("REEMPLAZA_CON_TU_URL") === -1) {
           scanBusy = true;
           if (!silentNotFound) {
             showToast("Buscando proforma en la nube: " + normalizedProf + "...", false);
@@ -3115,15 +3115,14 @@ setTimeout(function () {
               scanBusy = false;
               if (data && data.ok && data.proforma) {
                 var pObj = data.proforma;
-                var profKey = String(pObj.idProforma || normalizedProf).trim().toUpperCase();
                 if (isProformaRedeemed(pObj)) {
                   pObj.estado = "Canjeada";
                   pObj.canjeada = true;
-                  savedProformas[profKey] = pObj;
+                  savedProformas[normalizedProf] = pObj;
                   persistProformas();
                   if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
                   playBeep(false);
-                  showToast("La proforma " + profKey + " ya fue canjeada/vendida.", true);
+                  showToast("La proforma " + normalizedProf + " ya fue canjeada/vendida.", true);
                   blurActiveKeyboard();
                   focusScanInput();
                   return;
@@ -3136,7 +3135,7 @@ setTimeout(function () {
                 if (!validItems.length) {
                   if (clearInputOnMatch && el("scanInput")) el("scanInput").value = "";
                   playBeep(false);
-                  showToast("La proforma " + profKey + " no tiene unidades válidas (0 und).", true);
+                  showToast("La proforma " + normalizedProf + " no tiene unidades válidas (0 und).", true);
                   blurActiveKeyboard();
                   focusScanInput();
                   return;
@@ -3144,9 +3143,9 @@ setTimeout(function () {
                 pObj.items = validItems;
                 pObj.estado = "Activa";
                 pObj.canjeada = false;
-                savedProformas[profKey] = pObj;
+                savedProformas[normalizedProf] = pObj;
                 persistProformas();
-                loadProformaIntoTicket(profKey, clearInputOnMatch);
+                loadProformaIntoTicket(normalizedProf, clearInputOnMatch);
               } else if (!silentNotFound) {
                 playBeep(false);
                 showToast("Proforma no encontrada: " + normalizedProf, true);
@@ -3158,13 +3157,23 @@ setTimeout(function () {
               scanBusy = false;
               if (!silentNotFound) {
                 playBeep(false);
-                showToast("No se pudo consultar la proforma en la nube: " + normalizedProf, true);
+                showToast("Proforma no encontrada en este equipo: " + normalizedProf, true);
                 blurActiveKeyboard();
                 focusScanInput();
               }
             });
           return true;
         }
+
+        if (!silentNotFound) {
+          playBeep(false);
+          showToast("Proforma no encontrada en este equipo: " + normalizedProf, true);
+          blurActiveKeyboard();
+          focusScanInput();
+        }
+        return false;
+      }
+
       var now = Date.now();
       var normCode = code.toLowerCase();
       var compactCode = normalizarClaveBarcode_(code);
