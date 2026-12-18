@@ -2980,47 +2980,44 @@ var stk = leerStockLocal(sourceProd);
       list.appendChild(frag);
     }
 
-    el("productList").addEventListener("click", function (e) {
+    var lastGlowRow = null;
+
+el("productList").addEventListener("click", function (e) {
   var btnEl = e.target.closest(".btn-select-prod");
-  if (!btnEl) return;
+  if (!btnEl || btnEl.disabled) return;
 
   e.preventDefault();
   e.stopPropagation();
-  blurActiveKeyboard();
 
   var sku = String(btnEl.getAttribute("data-sku") || "").trim();
   var rowEl = btnEl.closest(".prod-item");
-      document.querySelectorAll("#productList .prod-item.prod-selected-glow").forEach(function (item) {
-  item.classList.remove("prod-selected-glow");
-});
-if (rowEl) {
-  rowEl.classList.add("prod-selected-glow");
-}
-btnEl.classList.remove("ok-flash-light");
-void btnEl.offsetWidth;
-btnEl.classList.add("ok-flash-light");
-setTimeout(function () {
-  btnEl.classList.remove("ok-flash-light");
-}, 240);
-  var nombreVisible = "";
+
+  if (lastGlowRow && lastGlowRow !== rowEl) {
+    lastGlowRow.classList.remove("prod-selected-glow");
+  }
   if (rowEl) {
-    var nameNode = rowEl.querySelector(".prod-name");
-    nombreVisible = nameNode ? String(nameNode.textContent || "").trim().toLowerCase() : "";
+    rowEl.classList.add("prod-selected-glow");
+    lastGlowRow = rowEl;
   }
 
-  var prod = null;
-  for (var i = 0; i < catalog.length; i++) {
-    var c = catalog[i];
-    if (!c) continue;
-    var mismoSku = sku && String(c.sku || "").trim().toLowerCase() === sku.toLowerCase();
-    var mismoNombre = nombreVisible && String(c.nombre || "").trim().toLowerCase() === nombreVisible;
-    if (mismoSku || mismoNombre) {
-      prod = c;
-      break;
+  btnEl.classList.remove("ok-flash-light");
+  void btnEl.offsetWidth;
+  btnEl.classList.add("ok-flash-light");
+  setTimeout(function () {
+    btnEl.classList.remove("ok-flash-light");
+  }, 200);
+
+  var prod = findCatalogItemBySku(sku);
+  if (!prod && rowEl) {
+    var nameNode = rowEl.querySelector(".prod-name");
+    var nombreVisible = nameNode ? String(nameNode.textContent || "").trim().toLowerCase() : "";
+    for (var i = 0; i < catalog.length; i++) {
+      var c = catalog[i];
+      if (c && String(c.nombre || "").trim().toLowerCase() === nombreVisible) {
+        prod = c;
+        break;
+      }
     }
-  }
-  if (!prod) {
-    prod = findCatalogItemBySku(sku);
   }
   if (!prod) {
     showToast("No se encontró el producto en el catálogo", true);
@@ -3032,10 +3029,7 @@ setTimeout(function () {
   } else {
     addProductToTicket(prod, 1, true);
   }
-
-  focusScanInput();
 });
-
     function addProductToTicket(prod, qty, withSound) {
       if (!prod) return;
       var amount = Number(qty) || 1;
@@ -3323,38 +3317,37 @@ setTimeout(function () {
     function renderTicket() {
       el("ticketTitle").textContent = mode === "VENTA" ? "🧾 TICKET ACTUAL (VENTA)" : "🧾 TICKET ACTUAL (PROFORMA)";
       var wrap = el("ticketItems");
-      wrap.innerHTML = "";
-      if (!ticket.length) {
-        wrap.innerHTML = '<div class="prod-meta" style="text-align:center; padding:14px;">Escanea o selecciona productos para iniciar el ticket</div>';
-      } else {
-        var frag = document.createDocumentFragment();
-        ticket.forEach(function (item, idx) {
-          var uPrice = Number(item.precio) || 0;
-          var sub = Number((item.cant * uPrice).toFixed(2));
-          var stk = getStockQty(item);
-          var unitDisp = formatUnitLabel(item.unidad);
-          var stkNote = stk !== null ? " · Stock: " + stk : "";
-          var row = document.createElement("div");
-          row.className = "t-row";
-          row.innerHTML =
-            '<div style="min-width:0; flex:1;">' +
-            '<div class="prod-name">' + item.nombre + "</div>" +
-            '<div class="prod-meta">' + item.sku + " · " + fmtMoney(uPrice) + "/" + unitDisp + stkNote + "</div>" +
-            "</div>" +
-            '<div class="qty-box">' +
-            '<button type="button" class="btn-sm" onclick="changeQty(' + idx + ', -1)">-</button>' +
-            '<input type="number" step="any" min="0" class="qty-direct-input mono-num" value="' + item.cant + '" onchange="setTicketQty(' + idx + ', this.value)" />' +
-            '<button type="button" class="btn-sm" onclick="changeQty(' + idx + ', 1)">+</button>' +
-            '<button type="button" class="btn-sm btn-info" onclick="confirmTicketRow(' + idx + ')">OK</button>' +
-            "</div>" +
-            '<div style="text-align:right; flex-shrink:0;">' +
-            '<div class="mono-num" style="font-weight:700; font-size:0.84rem;">' + fmtMoney(sub) + "</div>" +
-            '<button type="button" class="btn-danger btn-sm" onclick="removeItem(' + idx + ')">X</button>' +
-            "</div>";
-          frag.appendChild(row);
-        });
-        wrap.appendChild(frag);
-      }
+if (!ticket.length) {
+  wrap.innerHTML = '<div class="prod-meta" style="text-align:center; padding:14px;">Escanea o selecciona productos para iniciar el ticket</div>';
+} else {
+  var frag = document.createDocumentFragment();
+  ticket.forEach(function (item, idx) {
+    var uPrice = Number(item.precio) || 0;
+    var sub = Number((item.cant * uPrice).toFixed(2));
+    var stk = getStockQty(item);
+    var unitDisp = formatUnitLabel(item.unidad);
+    var stkNote = stk !== null ? " · Stock: " + stk : "";
+    var row = document.createElement("div");
+    row.className = "t-row";
+    row.innerHTML =
+      '<div style="min-width:0; flex:1;">' +
+      '<div class="prod-name">' + lblEscapeHtml(item.nombre) + "</div>" +
+      '<div class="prod-meta">' + lblEscapeHtml(item.sku) + " · " + fmtMoney(uPrice) + "/" + lblEscapeHtml(unitDisp) + stkNote + "</div>" +
+      "</div>" +
+      '<div class="qty-box">' +
+      '<button type="button" class="btn-sm" onclick="changeQty(' + idx + ', -1)">-</button>' +
+      '<input type="number" step="any" min="0" class="qty-direct-input mono-num" value="' + item.cant + '" onchange="setTicketQty(' + idx + ', this.value)" />' +
+      '<button type="button" class="btn-sm" onclick="changeQty(' + idx + ', 1)">+</button>' +
+      '<button type="button" class="btn-sm btn-info" onclick="confirmTicketRow(' + idx + ')">OK</button>' +
+      "</div>" +
+      '<div style="text-align:right; flex-shrink:0;">' +
+      '<div class="mono-num" style="font-weight:700; font-size:0.84rem;">' + fmtMoney(sub) + "</div>" +
+      '<button type="button" class="btn-danger btn-sm" onclick="removeItem(' + idx + ')">X</button>' +
+      "</div>";
+    frag.appendChild(row);
+  });
+  wrap.replaceChildren(frag);
+}
       var totals = getTotals();
       el("subVal").textContent = fmtMoney(totals.subtotal);
       el("ivaVal").textContent = fmtMoney(totals.iva);
@@ -5227,15 +5220,6 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
     });
   }
 
-  document.addEventListener("click", function () {
-    setTimeout(keepOnlyPlusOne, 40);
-  }, true);
-
-  var obs = new MutationObserver(function () {
-    keepOnlyPlusOne();
-  });
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-
   window.addEventListener("DOMContentLoaded", keepOnlyPlusOne);
   setTimeout(keepOnlyPlusOne, 200);
 })();
@@ -5275,8 +5259,6 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
   document.addEventListener("input", function () {
     setTimeout(syncEtiquetasGrid, 20);
   }, true);
-
-  setInterval(syncEtiquetasGrid, 300);
 })();
     document.addEventListener("click", function (e) {
   var targetBtn = e.target.closest("button, [role='button'], a");
@@ -5325,7 +5307,6 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
   }
 
   document.addEventListener("DOMContentLoaded", aplicar);
-  setInterval(aplicar, 600);
 })();
     (function blindarContadorVendidoCom() {
   function aNumero(val) {
