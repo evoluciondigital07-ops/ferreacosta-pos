@@ -1192,6 +1192,7 @@
     .lbl-grid-12 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
     .lbl-grid-44 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(11, 1fr); }
     .lbl-grid-16 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(8, 1fr); }
+    .lbl-grid-80 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(16, 1fr); }
     
     .lbl-sticker {
       border: 1px dashed #cbd5e1;
@@ -1794,6 +1795,7 @@ button.plus1-flash-light,
       <label>
         Formato A4:
         <select id="lblFormatSelect" onchange="renderLabelsPreview()">
+          <option value="80">80 / hoja (32 × 15 mm · 5×16)</option>
           <option value="44">44 / hoja (45 × 19 mm · 4×11)</option>
           <option value="30">30 / hoja (50 × 25 mm · 3×10)</option>
           <option value="21">21 / hoja (65 × 35 mm · 3×7)</option>
@@ -4403,6 +4405,9 @@ function releaseSaleLock() {
       if (fmt === "16") {
         return { perSheet: 16, gridClass: "lbl-grid-16", label: "16/hoja · 95×33mm", barHeight: 34, fontSize: 9 };
       }
+      if (fmt === "80") {
+    return { perSheet: 80, gridClass: "lbl-grid-80", label: "80/hoja · 32×15mm", barHeight: 16, fontSize: 6 };
+  }
       return { perSheet: 12, gridClass: "lbl-grid-12", label: "12/hoja · 100×40mm", barHeight: 46, fontSize: 10 };
     }
 
