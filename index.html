@@ -5314,6 +5314,7 @@ fetch(APPS_SCRIPT_URL + "?action=pin_users&t=" + Date.now(), { cache: "no-store"
   document.addEventListener("DOMContentLoaded", aplicar);
 })();
     (function blindarContadorVendidoCom() {
+      return;
   function aNumero(val) {
     if (val === null || val === undefined || val === "") return NaN;
     var limp = String(val).replace(/[^0-9.-]/g, "");
@@ -5468,6 +5469,7 @@ if (typeof window.syncSellerStatsDisplay === "function") {
 }
 
 alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
+ if (typeof fetchSellerStats === "function") fetchSellerStats();
     } catch (err) {
       alert("Error al conectar con Apps Script.");
     } finally {
