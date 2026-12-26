@@ -5508,5 +5508,119 @@ alert("Liquidación registrada: " + (data.id_liquidacion || "OK"));
   window.addEventListener("focus", autoSyncCorrelativo);
 })();
 </script>
+  <script>
+(function () {
+  if (window.PosSound) return;
+
+  var STORAGE_KEY = "fa_pos_sound";
+  var lastClickAt = 0;
+
+  function getSoundToggleEl() {
+    return document.getElementById("soundToggle");
+  }
+
+  function isEnabled() {
+    var toggle = getSoundToggleEl();
+    if (toggle) return Boolean(toggle.checked);
+    return localStorage.getItem(STORAGE_KEY) !== "0";
+  }
+
+  function setEnabled(val) {
+    var on = Boolean(val);
+    localStorage.setItem(STORAGE_KEY, on ? "1" : "0");
+    var toggle = getSoundToggleEl();
+    if (toggle) toggle.checked = on;
+  }
+
+  function getCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!window.sharedAudioCtx) {
+      window.sharedAudioCtx = new AC();
+    }
+    if (window.sharedAudioCtx.state === "suspended") {
+      window.sharedAudioCtx.resume().catch(function () {});
+    }
+    return window.sharedAudioCtx;
+  }
+
+  function triggerClick(kind) {
+    if (!isEnabled()) return;
+    var nowMs = Date.now();
+    if (nowMs - lastClickAt < 35) return;
+    lastClickAt = nowMs;
+
+    var ctx = getCtx();
+    if (!ctx || ctx.state !== "running") return;
+
+    var t = ctx.currentTime;
+    var isConfirm = kind === "confirm";
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+
+    // Pulso seco tipo rueda/botón de iPod Classic
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(isConfirm ? 1280 : 920, t);
+    osc.frequency.exponentialRampToValueAtTime(isConfirm ? 460 : 260, t + (isConfirm ? 0.018 : 0.009));
+
+    gain.gain.setValueAtTime(0.0008, t);
+    gain.gain.linearRampToValueAtTime(isConfirm ? 0.085 : 0.05, t + 0.0015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + (isConfirm ? 0.02 : 0.011));
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + (isConfirm ? 0.024 : 0.014));
+  }
+
+  function classifyButton(btn) {
+    var id = (btn.id || "").toLowerCase();
+    var txt = (btn.textContent || "").trim().toLowerCase();
+    if (
+      btn.dataset.sound === "confirm" ||
+      id.indexOf("generatesale") !== -1 ||
+      id.indexOf("confirm") !== -1 ||
+      id.indexOf("exact") !== -1 ||
+      txt === "ok" ||
+      txt === "+ 1" ||
+      txt === "+1"
+    ) {
+      return "confirm";
+    }
+    return "soft";
+  }
+
+  // Hidratar estado guardado al cargar
+  var saved = localStorage.getItem(STORAGE_KEY);
+  if (saved !== null) {
+    setEnabled(saved !== "0");
+  }
+
+  var toggleEl = getSoundToggleEl();
+  if (toggleEl) {
+    toggleEl.addEventListener("change", function () {
+      setEnabled(toggleEl.checked);
+      if (toggleEl.checked) triggerClick("confirm");
+      if (typeof window.showToast === "function") {
+        window.showToast(toggleEl.checked ? "Sonido iPod activado" : "Sonido iPod silenciado");
+      }
+    });
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    var target = e.target;
+    if (!target || target.closest("input, select, textarea, label")) return;
+    var btn = target.closest("button, [role='button'], .btn");
+    if (!btn || btn.disabled) return;
+    triggerClick(classifyButton(btn));
+  }, { passive: true, capture: true });
+
+  window.PosSound = {
+    click: triggerClick,
+    setEnabled: setEnabled,
+    isEnabled: isEnabled
+  };
+})();
+</script>
 </body>
 </html>
